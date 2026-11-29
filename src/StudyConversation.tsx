@@ -48,11 +48,12 @@ export default function StudyConversation(props: Props) {
   }
 
   return <>
+    <details className="chat-subject-details"><summary>Contexto do assunto</summary>
     <div className="study-context"><div><strong>{props.subject.name}</strong><span>{props.subject.goal || 'Defina seu objetivo para orientar o ACAMP.'}</span></div>
       <label>Etapa atual<input aria-label="Etapa atual" value={props.subject.stage} maxLength={120} onChange={event => props.onSubjectUpdate({ stage: event.target.value })} onBlur={() => { if (!props.subject.stage.trim()) props.onSubjectUpdate({ stage: 'Explorando o assunto' }); }}/></label>
       <label>Nível<select aria-label="Nível de aprendizagem" value={props.subject.level} onChange={event => props.onSubjectUpdate({ level: event.target.value as StudySubject['level'] })}><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></label>
       <button onClick={props.onSwitchSubject}>Trocar assunto</button>
-    </div>
+    </div></details>
     <div className="conversation">{props.messages.length === 0 ? <section className="welcome"><div className="welcome-icon"><Sparkles size={25}/></div><h1>O que vamos aprender hoje?</h1><p>Traga uma dúvida, um tema ou uma meta de estudo. Comece com uma pergunta ou escolha um ponto de partida.</p><div className="suggestions">{starterPrompts.map(promptText => <button key={promptText} onClick={() => props.onInputChange(promptText)}>{promptText}<ArrowUp size={15}/></button>)}</div></section> : <div className="thread" aria-live="polite">
       {props.messages.map((message, messageIndex) => <div className={`message ${message.role} ${message.error ? 'error' : ''}`} key={messageIndex}>
         <div className="avatar">{message.role === 'user' ? 'V' : <Sparkles size={16}/>}</div>

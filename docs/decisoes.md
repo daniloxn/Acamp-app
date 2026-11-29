@@ -4,6 +4,7 @@ Este arquivo registra escolhas e seus motivos para evitar repetir soluções que
 
 ## Mantidas
 
+- **Conversa somente no popup:** por solicitação do usuário, a aba foi removida. O guia passa a ser a tela inicial de cada assunto. O contexto continua editável em uma seção recolhível do chat, preservando os controles existentes.
 - **Tauri 2 para o aplicativo desktop:** definido pelo usuário desde o início.
 - **`agy` como primeira opção, `gemini` como alternativa:** ambos são comandos disponíveis no ambiente do usuário.
 - **Legendas antes de transcrição por GPU:** reduz processamento quando o vídeo já oferece texto.
@@ -18,6 +19,7 @@ Este arquivo registra escolhas e seus motivos para evitar repetir soluções que
 
 ## Substituídas ou descartadas
 
+- **Popup complementar à aba de conversa:** substituído pelo popup como único acesso, evitando dois lugares para a mesma funcionalidade. A ação de expandir para a aba também foi removida.
 - **Comando padrão `antigravity`:** substituído pela detecção de `agy` e `gemini`.
 - **Vite monitorando a pasta de build do Rust:** causou erro `EBUSY` no Windows; `src-tauri/target` passou a ser ignorada.
 - **Enviar somente a URL como texto ao CLI e afirmar que o vídeo foi analisado:** isso não garante acesso ao áudio ou à transcrição. Não tratar esse resultado como extração do conteúdo falado.

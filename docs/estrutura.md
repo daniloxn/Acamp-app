@@ -48,6 +48,8 @@ Os projetos externos consultados estão em `C:\Users\danil\Documents\Acamp` e `C
 | `src/App.tsx` | Compor navegação, hooks e telas. |
 | `src/SubjectDashboard.tsx` | Lista e formulário de matérias. |
 | `src/StudyConversation.tsx` | Interface do chat e contexto da matéria. |
+| `src/FloatingStudyChat.tsx` | Único acesso à conversa: painel flutuante não modal, abertura, minimização e foco. |
+| `src/floating-study-chat.css` | Layout responsivo do popup e ajustes da conversa compacta. |
 | `src/study-conversation.css` | Estilos de Markdown nas respostas do chat. |
 | `src/AppDialogs.tsx` | Diálogos de exclusão e configuração do CLI. |
 | `src/StudyGuide.tsx` | Interface e geração do guia. |

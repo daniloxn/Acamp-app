@@ -17,6 +17,8 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 
 ## Conversa de estudo — implementado em versão inicial
 
+- A conversa existe somente no popup: nas abas **Guia de estudo** e **Estudo inteligente**, o botão **Conversar com o ACAMP** abre o chat no canto inferior direito. O painel identifica o assunto, adapta-se a telas pequenas e permite minimizar com o botão ou Escape. Ao entrar em um assunto, a tela inicial é o guia.
+- O popup preserva histórico, rascunho, comandos e execução. Minimizar não cancela a resposta nem apaga o rascunho; o botão indica quando o ACAMP está respondendo. A seção recolhível **Contexto do assunto** permite editar etapa e nível e trocar de assunto. Sem assunto selecionado não há popup.
 - O aluno escreve uma mensagem e vê a resposta do CLI local.
 - As respostas da IA usam Markdown para títulos, ênfase, listas, separadores, citações e código. A formatação aparece durante a geração e ao retomar o histórico. Links são exibidos como referências copiáveis e imagens como texto alternativo.
 - Ao abrir o ACAMP, o aplicativo inicia uma sessão persistente do `agy` em segundo plano; as mensagens seguintes usam o mesmo processo e a mesma conversa. O processo é encerrado quando a janela fecha ou quando a configuração do CLI muda.

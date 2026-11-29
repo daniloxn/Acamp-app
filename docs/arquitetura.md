@@ -27,6 +27,8 @@ Essa organização está em refatoração contínua. Veja [refatoração e clean
 
 ## Fluxo implementado
 
+`FloatingStudyChat.tsx` controla somente a apresentação do painel não modal e o foco de teclado. `App.tsx` mantém a abertura e renderiza `StudyConversation` exclusivamente no popup das abas de guia e estudo inteligente, sem duplicar o hook ou a sessão do CLI. Minimizar oculta o painel. O contexto editável fica em uma seção recolhível no chat. A aparência fica em `floating-study-chat.css`; não há aba de conversa nem ação de expandir para outra tela.
+
 ```text
 React (src/App.tsx + hooks e componentes do recurso)
   → inicialização: invoke(start_cli_session) quando o app abre ou a configuração muda
@@ -38,6 +40,14 @@ React (src/App.tsx + hooks e componentes do recurso)
 ```
 
 O frontend não chama o CLI diretamente. Ao abrir ou reconfigurar o app, o backend inicia o `agy` em modo de entrada e saída JSONL e mantém o processo vivo. Cada mensagem é enviada como um evento pelo mesmo `stdin`; o processo conserva o histórico e o backend envia o histórico salvo apenas quando a sessão entra em uma matéria ou quando o contexto/material muda. O Channel Tauri encaminha deltas de resposta, mudanças de etapa e operações de ferramenta à interface. O backend encerra o processo na saída do Tauri. O Gemini CLI oficial ainda não documenta o protocolo persistente; nesse caso o app mantém o modo anterior de uma execução por mensagem. Os detalhes exibidos dependem do que a versão instalada do CLI reporta; o ACAMP não expõe raciocínio interno que o CLI não fornece. A configuração, os assuntos e as conversas são guardados no `localStorage`; não há servidor central, banco de dados ou conta ACAMP nesta versão. A seleção do assunto é feita a cada abertura do aplicativo.
+
+### Configuração e prompts do agente (verificado em 2026-11-28)
+
+- A configuração inicial do ACAMP é `program: auto` e `args: ''`. O modo automático procura `agy` antes de `gemini`. O aplicativo não fixa modelo, esforço de raciocínio, modo de execução ou agente por argumento próprio; argumentos salvos em **Configurar CLI** podem alterar esses valores. Sem argumentos personalizados, a seleção efetiva vem da configuração do CLI instalado.
+- Na abertura, `start_cli_session` inicia `agy --input-format stream-json --output-format stream-json` e aguarda o evento `init`; não envia um prompt de conversa. O painel de cotas consulta `/usage` em outro processo quando o CLI fica pronto. Essa consulta não é uma mensagem de estudo.
+- Cada mensagem comum na sessão persistente recebe matéria, objetivo, etapa e nível, seguidos de `Aluno: <mensagem>`. Ao entrar ou alterar uma matéria, o mesmo turno também inclui trechos de até 20 fontes, limitados a 10 mil caracteres de arquivos (até 4 mil por arquivo), e até 30 mensagens anteriores válidas ou o resumo salvo por `/compact`. Nos turnos seguintes, o CLI conserva seu histórico e os materiais não são repetidos enquanto o contexto não mudar.
+- No modo de uma execução por mensagem, usado pelo Gemini CLI, o prompt começa com `Você é o assistente de estudos ACAMP...` e inclui contexto, materiais e até 30 mensagens anteriores, ou o resumo compacto. Chamadas do guia e do estudo inteligente usam prompts próprios em processos separados, sem compartilhar a sessão do chat.
+- O processo persistente é único para a janela e continua ativo ao trocar de matéria. Embora o ACAMP envie o novo contexto e o histórico local correspondente, o histórico interno do CLI pode continuar contendo turnos da matéria anterior. O evento `init` é consumido durante a inicialização; atualmente a interface não exibe o modelo ou esforço efetivos da sessão.
 
 Os arquivos cadastrados no assunto são processados com o mesmo extrator local do guia e seu texto é armazenado junto ao assunto. O comando `run_cli` recebe trechos limitados desse texto e os links cadastrados. O link por si só não é tratado como conteúdo lido. O limite de trechos reduz o tamanho do prompt, mas significa que um arquivo longo não é integralmente consultado no chat.
 

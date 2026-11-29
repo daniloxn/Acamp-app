@@ -17,6 +17,8 @@ No modo não persistente, `/clear` remove o histórico que seria incluído na pr
 
 Todos os outros comandos que começam por `/` são enviados sem o contexto do ACAMP. Os comandos informativos padrão conhecidos são executados como uma chamada headless separada, pois o `agy` recusa `/help` e outros comandos internos dentro da sessão `stream-json`. Os demais comandos seguem pela sessão persistente, o que permite a resolução de skills e comandos personalizados quando suportada pela versão instalada.
 
+`/model` e `/effort` estão entre os comandos executados em processo separado. Eles podem consultar a configuração efetiva do CLI nessa nova execução, mas não reconfiguram a sessão persistente já aberta pelo ACAMP. Para alterar a sessão do aplicativo, use argumentos personalizados em **Configurar CLI** e salve para reiniciá-la.
+
 No `agy` instalado durante a implementação (1.5.10), `/help` listou comandos como `/agents`, `/changelog`, `/config`, `/credits`, `/effort`, `/hooks`, `/model`, `/permissions`, `/plugin`, `/skills` e `/usage`. O próprio CLI decide quais são compatíveis com o modo programático. Comandos que dependem de interface interativa podem retornar uma mensagem de incompatibilidade. `/help` apresenta a lista efetiva para cada versão. Consultas informativas não consomem uso de modelo; `/compact` usa o agente para produzir o resumo.
 
 ## Distinção importante

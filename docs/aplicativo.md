@@ -4,6 +4,7 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 
 ## Implementado
 
+- Conversa exclusivamente no chat flutuante, no canto inferior direito das abas de guia e estudo inteligente, com minimização e preservação do rascunho e da execução. Etapa e nível ficam em **Contexto do assunto**, dentro do popup. A antiga aba e a ação de expandir foram removidas; abrir um assunto leva ao guia.
 - Base desktop com Tauri 2, React e TypeScript.
 - Tela de conversa que formata as respostas da IA em Markdown durante a geração e no histórico. Mensagens do aluno, erros e estado de execução do CLI aparecem como texto simples.
 - Configuração de executável e argumentos personalizados.
@@ -23,6 +24,10 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 
 ## Verificações feitas
 
+- Corrigida a chave React duplicada entre **Estudo inteligente** e o chat flutuante: cada componente agora usa um prefixo próprio junto ao ID do assunto. A área principal passou a restringir a rolagem às telas de conteúdo, e o HTML referencia o ícone já existente como favicon. `npm run build` passou; a alternância visual no WebView2 ainda deve ser conferida no aplicativo aberto.
+
+- Após remover a aba de conversa, `npm run build` passou. Chromium confirmou ausência da aba e do botão de expandir, abertura do popup, edição do contexto, rascunho preservado entre guia e estudo inteligente e minimização/reabertura com Escape. Layout inspecionado em 1366 × 900 e 375 × 740. A chamada real ao CLI não foi repetida.
+- Chat flutuante: `npm run build` passou. Verificação em Chromium com assunto e histórico de teste cobriu abrir, minimizar, preservar rascunho, expandir para a aba completa, Escape e limites do painel em 375 × 740; inspeção visual também em 1366 × 900. A execução real do CLI dentro do popup não foi repetida nesta rodada; o fluxo de envio existente é compartilhado.
 - Após adicionar os comandos de barra, `npm run build` e `cargo check` passaram. `agy --print /help` retornou a lista sem uso de modelo; também foi confirmado que `/help` não pode ser enviado pela entrada `stream-json`, por isso as consultas internas usam uma execução headless separada. Ainda falta verificar `/clear` e `/compact` pela interface Tauri.
 
 - Frontend e backend passaram nas verificações de compilação.

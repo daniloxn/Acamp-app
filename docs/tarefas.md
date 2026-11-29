@@ -53,6 +53,9 @@
 - [x] Implementar `/clear` para apagar a conversa da matéria e reiniciar o contexto do agente.
 - [x] Implementar `/compact` para resumir o contexto, manter o histórico visível e continuar em uma nova sessão.
 - [ ] Adicionar sugestões/autocompletar comandos e distinguir na interface comandos interativos incompatíveis com o modo headless.
+- [ ] Isolar ou reiniciar a sessão persistente ao trocar de matéria para impedir que o histórico interno do CLI misture assuntos.
+- [ ] Exibir o modelo e o esforço efetivos da sessão a partir dos dados do CLI, inclusive após argumentos personalizados, sem presumir que a configuração local corresponde à sessão aberta.
+- [ ] Tornar as respostas proporcionais à solicitação: saudações devem ser breves, com no máximo uma pergunta de continuidade e sem resumo espontâneo da ementa ou dos materiais; validar também que pedidos detalhados continuam recebendo explicações completas.
 
 ## Decisões em aberto
 

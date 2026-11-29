@@ -1,0 +1,40 @@
+/* Reaproveita a identidade da conversa em um painel não modal, abaixo dos diálogos do app. */
+.floating-study-chat { position: fixed; right: 24px; bottom: 20px; z-index: 8; }
+.floating-chat-launcher { display: flex; align-items: center; gap: 10px; margin-left: auto; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 24px; background: #245a3d; color: white; font-weight: 700; box-shadow: 0 6px 20px #173c2a30; }
+.floating-chat-launcher:hover { background: #1b4b32; }
+.floating-chat-panel { display: flex; flex-direction: column; width: min(440px, calc(100vw - 32px)); height: min(650px, calc(100dvh - 100px)); margin-bottom: 12px; overflow: hidden; border-radius: 16px; background: #fbfcf9; box-shadow: 0 12px 48px #173c2a38; }
+.floating-chat-panel[hidden] { display: none; }
+/* Recolhe os ajustes para preservar o espaço de leitura, sem retirar controles do assunto. */
+.chat-subject-details { flex: none; max-height: 35%; overflow: auto; border-bottom: 1px solid #dfe8dc; }
+.chat-subject-details summary { cursor: pointer; padding: 10px 16px; font-size: 12px; font-weight: 700; color: #345b40; }
+.chat-subject-details summary:focus-visible { outline: 3px solid #7eb798; outline-offset: -3px; }
+.chat-subject-details .study-context { flex-wrap: wrap; gap: 10px; padding: 0 16px 12px; border: 0; }
+.chat-subject-details .study-context > div { flex-basis: 100%; }
+.chat-subject-details .study-context label { width: auto; flex: 1; min-width: 110px; }
+.floating-chat-header { display: flex; align-items: center; gap: 12px; padding: 16px; background: #245a3d; color: white; flex: none; }
+.floating-chat-header > div { flex: 1; min-width: 0; }
+.floating-chat-header h2 { margin: 0; font-size: 15px; }
+.floating-chat-header p { margin: 4px 0 0; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.floating-chat-header button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 8px; color: white; background: transparent; }
+.floating-chat-header button:hover { background: #ffffff20; }
+.floating-chat-panel .conversation { min-height: 0; overscroll-behavior: contain; scrollbar-color: #85ab8d #f0f4ed; }
+.floating-chat-panel .welcome { width: 100%; padding: 24px 20px; }
+.floating-chat-panel .welcome-icon { margin-bottom: 14px; width: 42px; height: 42px; }
+.floating-chat-panel .welcome h1 { font-size: 23px; }
+.floating-chat-panel .welcome p { font-size: 13px; color: #526b57; }
+.floating-chat-panel .suggestions { flex-direction: column; margin-top: 20px; gap: 8px; }
+.floating-chat-panel .suggestions button { justify-content: space-between; box-shadow: none; }
+.floating-chat-panel .thread { width: 100%; padding: 20px 16px; }
+.floating-chat-panel .message { gap: 10px; margin-bottom: 22px; }
+.floating-chat-panel .message-text { font-size: 14px; }
+.floating-chat-panel .composer-area { flex: none; padding: 10px 12px 12px; }
+.floating-chat-panel .composer { padding: 12px; box-shadow: none; border-radius: 12px; }
+.floating-chat-panel .composer textarea { caret-color: #245a3d; }
+.floating-chat-panel .composer textarea::placeholder, .floating-chat-panel .composer-footer span, .floating-chat-panel .composer-hint { color: #526b57; }
+.floating-chat-panel .composer-footer span { font-size: 10px; }
+.floating-chat-panel .composer-hint { font-size: 10px; line-height: 1.5; margin-top: 8px; }
+@media (max-width: 700px) {
+  .floating-study-chat { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .floating-chat-panel { width: calc(100vw - 24px); height: min(650px, calc(100dvh - 88px)); }
+  .floating-chat-panel .composer-footer span { font-size: 0; }
+}

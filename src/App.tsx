@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { BookOpen, BookOpenText, Brain, ChevronDown, MessageCircle, Plus, Settings2 } from 'lucide-react';
+import { BookOpen, BookOpenText, Brain, ChevronDown, Plus, Settings2 } from 'lucide-react';
 import AppDialogs from './AppDialogs';
 import CliQuota from './CliQuota';
+import FloatingStudyChat from './FloatingStudyChat';
 import { loadCliConfig, saveCliConfig } from './cliConfig';
 import type { StudyCliConfig } from './conversation';
 import SmartStudy from './SmartStudy';
@@ -15,13 +16,14 @@ import { useStudySubjects } from './useStudySubjects';
 
 // Detecta a ponte nativa uma vez para configurar os recursos dependentes do Tauri.
 const isTauriRuntime = '__TAURI_INTERNALS__' in window;
-type StudyTab = 'chat' | 'guide' | 'smart';
+type StudyTab = 'guide' | 'smart';
 type CliStatus = 'checking' | 'ready' | 'missing' | 'browser';
 
 /** Compõe a navegação principal e conecta cada funcionalidade aos seus hooks. */
 export default function App() {
   const [activeSubjectId, setActiveSubjectId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<StudyTab>('chat');
+  const [activeTab, setActiveTab] = useState<StudyTab>('guide');
+  const [isFloatingChatOpen, setIsFloatingChatOpen] = useState(false);
   const [cliConfig, setCliConfig] = useState<StudyCliConfig>(loadCliConfig);
   const [cliSessionId, setCliSessionId] = useState(() => crypto.randomUUID());
   const currentCliSessionId = useRef(cliSessionId);
@@ -128,23 +130,24 @@ export default function App() {
   }
 
   /** Seleciona a matéria e a aba inicial, limpando rascunhos de navegação. */
-  function openSubject(studySubject: StudySubject, tab: StudyTab = 'chat') {
+  function openSubject(studySubject: StudySubject) {
     subjectManager.resetSubjectDraft();
     setActiveSubjectId(studySubject.id);
-    setActiveTab(tab);
+    setIsFloatingChatOpen(false);
+    setActiveTab('guide');
     conversation.setDraftMessage('');
   }
 
   function submitSubjectDraft() {
     const createdSubject = subjectManager.saveSubjectDraft();
     if (createdSubject) {
-      const initialTab: StudyTab = createdSubject.sources.some(source => source.kind === 'file') ? 'guide' : 'chat';
-      openSubject(createdSubject, initialTab);
+      openSubject(createdSubject);
     }
   }
 
   function showSubjectDashboard() {
     setActiveSubjectId(null);
+    setIsFloatingChatOpen(false);
     subjectManager.resetSubjectDraft();
     conversation.setDraftMessage('');
   }
@@ -155,11 +158,19 @@ export default function App() {
   }
 
   const screenTitle = activeSubject
-    ? activeTab === 'chat' ? 'Conversa de estudo' : activeTab === 'guide' ? 'Guia de estudo' : 'Estudo inteligente'
+    ? activeTab === 'guide' ? 'Guia de estudo' : 'Estudo inteligente'
     : 'Meus assuntos';
   const cliStatusLabel = cliStatus === 'ready' ? isPersistentSession ? `${activeCliName} conectado` : activeCliName
     : cliStatus === 'checking' ? 'Verificando CLI'
       : cliStatus === 'browser' ? 'Prévia no navegador' : 'CLI não encontrado';
+
+  const studyConversation = activeSubject ? <StudyConversation
+        subject={activeSubject} messages={conversation.conversationMessages} inputText={conversation.draftMessage}
+        waitingForReply={conversation.isWaitingForReply} streamingReply={conversation.streamingReply} cliProgressSteps={conversation.cliProgressSteps} bottomRef={conversation.latestMessageRef}
+        onInputChange={conversation.setDraftMessage} onSend={conversation.sendMessage}
+        onSubjectUpdate={changes => subjectManager.updateSubject(activeSubject.id, changes)}
+        onSwitchSubject={showSubjectDashboard}
+      /> : null;
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -167,7 +178,6 @@ export default function App() {
       <button className="new-chat" onClick={showSubjectDashboard}><Plus size={17}/> Meus assuntos</button>
       <div className="side-label">ASSUNTO ATUAL</div>
       {activeSubject && <div className="side-subject">{activeSubject.name}</div>}
-      {activeSubject && <button className={`side-item ${activeTab === 'chat' ? 'selected' : ''}`} onClick={() => setActiveTab('chat')}><MessageCircle size={17}/> Conversa de estudo</button>}
       {activeSubject && <button className={`side-item ${activeTab === 'guide' ? 'selected' : ''}`} onClick={() => setActiveTab('guide')}><BookOpenText size={17}/> Guia de estudo</button>}
       {activeSubject && <button className={`side-item ${activeTab === 'smart' ? 'selected' : ''}`} onClick={() => setActiveTab('smart')}><Brain size={17}/> Estudo inteligente</button>}
       <div className="sidebar-bottom"><CliQuota program={cliConfig.program} ready={cliStatus === 'ready'} refreshKey={quotaRefreshKey}/><button className="settings-link" onClick={openCliSettings}><Settings2 size={17}/> Configurar CLI</button></div>
@@ -208,16 +218,13 @@ export default function App() {
         onActivity={refreshQuota} onMaterials={() => beginSubjectEdit(activeSubject)}
       />}</div>
       {activeSubject && activeTab === 'smart' && <SmartStudy
-        key={activeSubject.id} subject={activeSubject} config={cliConfig} isTauri={isTauriRuntime}
+        key={`smart-${activeSubject.id}`} subject={activeSubject} config={cliConfig} isTauri={isTauriRuntime}
         onMaterials={() => beginSubjectEdit(activeSubject)} onActivity={refreshQuota}
       />}
-      {activeSubject && activeTab === 'chat' && <StudyConversation
-        subject={activeSubject} messages={conversation.conversationMessages} inputText={conversation.draftMessage}
-        waitingForReply={conversation.isWaitingForReply} streamingReply={conversation.streamingReply} cliProgressSteps={conversation.cliProgressSteps} bottomRef={conversation.latestMessageRef}
-        onInputChange={conversation.setDraftMessage} onSend={conversation.sendMessage}
-        onSubjectUpdate={changes => subjectManager.updateSubject(activeSubject.id, changes)}
-        onSwitchSubject={showSubjectDashboard}
-      />}
+      {activeSubject && <FloatingStudyChat
+        key={`chat-${activeSubject.id}`} subjectName={activeSubject.name} open={isFloatingChatOpen}
+        waiting={conversation.isWaitingForReply} onOpenChange={setIsFloatingChatOpen}
+      >{studyConversation}</FloatingStudyChat>}
     </main>
     <AppDialogs
       deletingSubject={subjectManager.subjectPendingDeletion} deleting={subjectManager.isDeletingSubject}
