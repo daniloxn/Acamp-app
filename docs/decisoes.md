@@ -27,3 +27,16 @@ Este arquivo registra escolhas e seus motivos para evitar repetir soluções que
 ## Regra para futuras reversões
 
 Ao rejeitar ou reverter uma solução, registre aqui o que foi tentado, por que não serviu e qual caminho a substituiu. Não registre uma proposta como decisão concluída.
+
+## Integração de outros agentes
+
+Codex, Claude Code e NVIDIA recebem o contexto salvo a cada solicitação. O protocolo persistente do Antigravity foi mantido para as versões que já o utilizam. A preferência automática por Codex e Claude no Linux vale com argumentos vazios, preservando configurações antigas que dependem de flags específicas de Antigravity ou Gemini. A configuração exclusiva por variável de ambiente foi substituída pelo campo de chave no diálogo do agente. O backend grava a credencial em arquivo com acesso restrito no Linux, fora do localStorage. A variável de ambiente segue como alternativa para instalações existentes.
+
+O seletor NVIDIA usa a lista dinâmica de `GET /v1/models`. Usar somente o catálogo como teste da chave foi descartado porque a consulta pública responde mesmo com um token inválido. O teste valida a credencial com uma inferência de até um token antes de mostrar o catálogo.
+
+O teste do botão passou a priorizar Mistral depois que o catálogo retornou Gemma, mas a rota de chat desse modelo respondeu HTTP 404 com a credencial configurada. A presença no catálogo não garante inferência disponível. O teste tenta a próxima opção quando recebe HTTP 404 ou 410.
+
+- **Sessões rápidas locais:** usam cartões disponíveis e erros objetivos dos testes concluídos atuais. A fila em curso é temporária e as atividades concluídas já ficam registradas.
+- **Progresso por tema:** a síntese preserva contagens de provas anteriores, registra a prática da sessão rápida e usa os cartões atuais. A primeira versão mantém o histórico separado das rodadas do Estudo inteligente.
+
+- **Início focado nos assuntos:** a fila e a sessão de Estudar hoje foram movidas para a matéria aberta. O painel de progresso saiu do Início para futura reformulação, com os registros preservados.

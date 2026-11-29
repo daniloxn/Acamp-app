@@ -16,7 +16,8 @@
 
 ## Materiais de estudo
 
-- [ ] Criar prompts padronizados para extrair assuntos e gerar quiz, testes, provas, planos de estudo e respostas no chat.
+- [ ] Criar prompts padronizados para extrair assuntos e gerar planos de estudo.
+- [x] Criar prova configurável com questões de marcar e abertas, prazo e dificuldade.
 - [x] Criar o primeiro prompt padronizado e a aba de guia de estudo a partir de arquivo.
 - [ ] Adicionar OCR para PDFs digitalizados e permitir materiais maiores.
 - [x] Persistir o guia gerado dentro do assunto.
@@ -41,6 +42,22 @@
 - [ ] Extrair conteúdo de links quando houver um mecanismo apropriado para páginas e vídeos, identificando a origem real do texto.
 - [ ] Implementar busca por trechos relevantes em arquivos longos, em vez do limite inicial de texto por arquivo.
 
+## Experiência de estudo
+
+- [x] Oferecer **Estudar hoje** dentro de cada assunto com sua própria fila. Retomar a última aba pelo botão **Continuar** no Início.
+- [x] Acrescentar sessões rápidas de 5, 10 ou 15 minutos em **Estudar hoje**.
+- [x] Criar flashcards a partir de questões de marcar erradas no Teste.
+- A partir de uma seção do guia, abrir o chat com o trecho selecionado ou iniciar uma prática sobre aquele tema.
+- [x] Abrir a seção correspondente do guia ao revisar um erro da prova quando houver correspondência confiável.
+- [x] Oferecer feedback formativo nas respostas abertas entregues no Teste.
+- [x] Reformular o progresso por tema como seções didáticas com perguntas e nota, dentro de cada assunto.
+- Na revisão de flashcards, ajustar o prazo com o histórico de cada cartão, permitir desfazer a última avaliação e criar cartões a partir de trechos escolhidos pelo aluno.
+
+## UX/UI
+
+- [x] Implementar o [plano de UX/UI](ux-ui.md) com skeletons, barra lateral, chat, rolagem, configurações e boas-vindas.
+- [ ] Revisar visualmente o contraste em todas as combinações de tema e estado.
+
 ## Limites da IA
 
 - [x] Mostrar cotas reais do `agy` durante o uso do aplicativo, sem gastar uma chamada de IA na consulta.
@@ -53,9 +70,9 @@
 - [x] Implementar `/clear` para apagar a conversa da matéria e reiniciar o contexto do agente.
 - [x] Implementar `/compact` para resumir o contexto, manter o histórico visível e continuar em uma nova sessão.
 - [ ] Adicionar sugestões/autocompletar comandos e distinguir na interface comandos interativos incompatíveis com o modo headless.
-- [ ] Isolar ou reiniciar a sessão persistente ao trocar de matéria para impedir que o histórico interno do CLI misture assuntos.
+- [x] Isolar e reiniciar a sessão persistente ao trocar de matéria para impedir que o histórico interno do CLI misture assuntos.
 - [ ] Exibir o modelo e o esforço efetivos da sessão a partir dos dados do CLI, inclusive após argumentos personalizados, sem presumir que a configuração local corresponde à sessão aberta.
-- [ ] Tornar as respostas proporcionais à solicitação: saudações devem ser breves, com no máximo uma pergunta de continuidade e sem resumo espontâneo da ementa ou dos materiais; validar também que pedidos detalhados continuam recebendo explicações completas.
+- [x] Tornar as respostas proporcionais à solicitação: saudações devem ser breves, com no máximo uma pergunta de continuidade e sem resumo espontâneo da ementa ou dos materiais; validar também que pedidos detalhados continuam recebendo explicações completas.
 
 ## Decisões em aberto
 

@@ -1,7 +1,7 @@
 //! Consulta e normalização das cotas informadas pelo CLI configurado.
 use serde::Serialize;
 use std::process::{Command, Stdio};
-use crate::cli::resolved_program;
+use crate::cli::{agent_kind, resolved_program, AgentKind};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -14,13 +14,19 @@ pub(crate) struct QuotaGroup { pub(crate) name: String, pub(crate) buckets: Vec<
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CliUsage { pub(crate) provider: String, pub(crate) available: bool, pub(crate) message: String, pub(crate) groups: Vec<QuotaGroup> }
 #[tauri::command]
-pub(crate) async fn get_cli_usage(program: String) -> Result<CliUsage, String> {
+pub(crate) async fn get_cli_usage(program: String, args: String) -> Result<CliUsage, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let executable = resolved_program(&program)?;
-        if !executable.to_lowercase().contains("agy") {
-            return Ok(CliUsage { provider: executable, available: false, message: "O Gemini CLI mostra a cota em /stats model no terminal interativo; ela não está disponível para consulta automática neste modo.".into(), groups: Vec::new() });
+        let executable = if program == "nvidia" { program } else { resolved_program(&program, &args)? };
+        let kind = agent_kind(&executable);
+        if kind != AgentKind::Legacy || !executable.to_lowercase().contains("agy") {
+            let message = if kind == AgentKind::Gemini {
+                "Consulte a cota do Gemini em /stats model no terminal interativo."
+            } else {
+                "A consulta automática de cotas está indisponível para este agente."
+            };
+            return Ok(CliUsage { provider: executable, available: false, message: message.into(), groups: Vec::new() });
         }
-        let output = Command::new(&executable).args(["--print", "/usage", "--output-format", "json"])
+        let output = Command::new(&executable).env_remove("NVIDIA_API_KEY").args(["--print", "/usage", "--output-format", "json"])
             .stdout(Stdio::piped()).stderr(Stdio::piped()).output()
             .map_err(|error| format!("Não foi possível consultar a cota do agy: {error}"))?;
         if !output.status.success() {

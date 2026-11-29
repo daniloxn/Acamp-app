@@ -8,7 +8,7 @@ O aluno pratica o conteúdo de um assunto em rodadas de múltipla escolha. Cada 
 
 - Aba **Estudo inteligente** dentro de cada assunto. Ao salvar um assunto com arquivo, o ACAMP começa a gerar a primeira rodada em segundo plano, com seis questões de quatro opções cada. Ao abrir a aba, o aluno encontra as questões já salvas quando a preparação terminou.
 - A lista de assuntos indica quando as questões estão sendo preparadas, prontas ou pendentes após falha. Assuntos antigos sem rodada e falhas de preparação oferecem uma ação manual para tentar novamente.
-- A IA recebe trechos dos arquivos e, quando disponível, a parte do guia anterior à seção de complementos externos. O prompt pede apenas fatos do material, uma resposta correta, explicação da resposta correta e explicação específica para cada opção incorreta.
+- A IA recebe trechos dos arquivos e, quando disponível, o guia (em versões antigas, apenas a parte anterior aos complementos externos). O prompt pede apenas fatos do material, uma resposta correta, explicação da resposta correta e explicação específica para cada opção incorreta.
 - O backend valida o JSON gerado, a quantidade de questões e opções e a presença das explicações antes de salvar a rodada.
 - Cada escolha é registrada imediatamente no backend Rust, no arquivo de dados do aplicativo `quizzes/<id-do-assunto>.json`. Reabrir a aba recupera a questão atual e o feedback já dado.
 - Ao apagar um assunto pela lista, o arquivo de histórico de questões correspondente também é removido.

@@ -1,0 +1,129 @@
+/* Cartão de revisão e avaliações de lembrança, com rótulos além das cores. */
+.flashcards-state,
+.flashcard-side {
+  border: 1px solid var(--surface-strong, #dce7da);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+
+.flashcards-state {
+  padding: clamp(24px, 5vw, 42px);
+  color: var(--ink, #365b44);
+}
+
+.flashcards-state h2 {
+  margin: 14px 0 8px;
+  color: var(--ink, #20392b);
+  font: 800 1.375rem var(--font-heading);
+}
+
+.flashcards-state p { margin: 0 0 18px; line-height: 1.6; }
+.flashcards-state p:last-child { margin-bottom: 0; }
+
+.flashcards-count {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted, #496554);
+}
+
+.flashcards-count span { display: inline-flex; align-items: center; gap: 7px; }
+
+.flashcard-face {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink, #20392b);
+  perspective: 1100px;
+}
+
+.flashcard-rotor {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 430ms cubic-bezier(.22, .65, .26, 1);
+}
+
+.flashcard-face.is-revealed .flashcard-rotor { transform: rotateY(180deg); }
+.flashcard-face.is-advancing .flashcard-rotor { transform: rotateY(360deg); }
+.flashcard-face.is-advancing { cursor: default; }
+
+/* A sobreposição em grid ajusta as duas faces à altura do maior conteúdo. */
+.flashcard-side {
+  position: relative;
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 248px;
+  padding: clamp(44px, 7vw, 60px) clamp(24px, 5vw, 44px);
+  overflow-wrap: anywhere;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 5px 15px #20392b0d;
+  transition: border-color 160ms ease;
+}
+
+.flashcard-face:hover .flashcard-side { border-color: var(--ink-muted, #83ae90); }
+.flashcard-back { background: var(--surface-muted, #f3f8f0); transform: rotateY(180deg); }
+.flashcard-front strong { max-width: 100%; font: 800 clamp(1.4375rem, 4vw, 2.1875rem)/1.2 var(--font-heading); }
+.flashcard-explanation { max-width: 58ch; line-height: 1.65; white-space: pre-line; }
+.flashcard-flip {
+  position: absolute;
+  inset-inline-end: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: var(--surface-muted, #eaf2e7);
+  color: var(--ink, #365e46);
+}
+.flashcard-face:hover .flashcard-flip { background: var(--surface-muted, #dbeadb); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-rotor, .flashcard-side { transition: none; }
+}
+
+.flashcard-ratings { margin: 24px 0 0; padding: 0; min-width: 0; border: 0; }
+.flashcard-ratings legend { padding: 0; margin-bottom: 12px; font-weight: 800; }
+.flashcard-rating-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+
+.flashcard-rating {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 12px 5px;
+  background: var(--rating-background);
+  color: var(--rating-foreground);
+  border: 1px solid var(--rating-border);
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
+
+.flashcard-rating:enabled:hover { border-color: var(--rating-foreground); }
+.flashcard-rating:disabled { opacity: .65; cursor: default; }
+.flashcard-rating.red { --rating-background: #fff0ef; --rating-foreground: #9f333a; --rating-border: #f0c6c8; }
+.flashcard-rating.orange { --rating-background: #fff3e4; --rating-foreground: #8b501d; --rating-border: #f1d6b5; }
+.flashcard-rating.lime { --rating-background: #f2f6de; --rating-foreground: #4c621e; --rating-border: #d7e2b1; }
+.flashcard-rating.green { --rating-background: #e8f6ed; --rating-foreground: #255c3c; --rating-border: #baddc5; }
+
+.flashcard-face:focus-visible, .flashcard-rating:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.flashcards-tab-shell { display: flex; flex: 1; min-height: 0; }
+.flashcards-tab-shell[hidden] { display: none; }
+
+@media (max-width: 520px) {
+  .flashcard-rating-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.flashcards-generate-more { margin-top: 20px; }
+
+.flashcard-front .flashcard-review-prompt { max-width: 38ch; font-size: clamp(1.1875rem, 3.2vw, 1.6875rem); line-height: 1.4; }

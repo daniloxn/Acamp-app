@@ -5,7 +5,7 @@ import { Activity, ChevronUp, RefreshCw } from 'lucide-react';
 /** Consulta e exibe as cotas reportadas pelo CLI sem bloquear as outras telas. */
 type QuotaBucket = { name: string; remainingPercent: number; resetTime?: string };
 type CliUsage = { provider: string; available: boolean; message: string; groups: { name: string; buckets: QuotaBucket[] }[] };
-type Props = { program: string; ready: boolean; refreshKey: number };
+type Props = { program: string; args: string; ready: boolean; refreshKey: number };
 
 function resetLabel(value?: string) {
   if (!value) return '';
@@ -13,7 +13,7 @@ function resetLabel(value?: string) {
   return Number.isNaN(date.getTime()) ? '' : `Renova ${new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(date)}`;
 }
 
-export default function CliQuota({ program, ready, refreshKey }: Props) {
+export default function CliQuota({ program, args, ready, refreshKey }: Props) {
   const [usage, setUsage] = useState<CliUsage | null>(null);
   const [error, setError] = useState('');
   const [tick, setTick] = useState(0);
@@ -25,16 +25,16 @@ export default function CliQuota({ program, ready, refreshKey }: Props) {
     return () => window.clearInterval(timer);
   }, []);
 
-  useEffect(() => { setUsage(null); setError(''); }, [program]);
+  useEffect(() => { setUsage(null); setError(''); }, [program, args]);
 
   useEffect(() => {
     if (!ready) return;
     let current = true;
-    invoke<CliUsage>('get_cli_usage', { program }).then(result => {
+    invoke<CliUsage>('get_cli_usage', { program, args }).then(result => {
       if (current) { setUsage(result); setError(''); }
     }).catch(cause => { if (current) setError(String(cause)); });
     return () => { current = false; };
-  }, [program, ready, refreshKey, tick]);
+  }, [program, args, ready, refreshKey, tick]);
 
   const minimum = usage?.available ? Math.min(...usage.groups.flatMap(group => group.buckets.map(bucket => bucket.remainingPercent))) : null;
   const open = hovered || pinned;

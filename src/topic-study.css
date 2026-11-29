@@ -1,0 +1,34 @@
+/* Seções temáticas e verificação de compreensão dentro de cada matéria. */
+.topic-study-page .guide-heading { margin: 0 0 24px; }
+.topic-study-list { display: grid; gap: 9px; margin-bottom: 18px; }
+.topic-study-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 15px;
+  border: 1px solid var(--surface-strong, #dbe7da);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  color: var(--ink, #264735);
+  text-align: left;
+}
+.topic-study-row:hover { border-color: var(--ink-muted, #9abb9d); background: var(--surface, #f7faf5); }
+.topic-study-row span { color: var(--ink-muted, #486653); font-size: 0.8125rem; flex: none; }
+.topic-study-setup { display: grid; gap: 14px; justify-items: start; }
+.topic-study-setup label { display: grid; width: 100%; gap: 8px; font-size: 0.875rem; font-weight: 800; }
+.topic-study-setup input { width: 100%; padding: 10px 12px; border: 1px solid var(--surface-strong, #d5e3d4); border-radius: 10px; color: var(--ink, #244432); background: var(--surface, #f8faf7); }
+.topic-study-suggestions { display: flex; flex-wrap: wrap; gap: 7px; }
+.topic-study-suggestions button { overflow-wrap: anywhere; text-align: left; max-width: 100%; }
+.topic-study-back { margin-bottom: 17px; }
+.topic-study-lesson { max-width: none; }
+.topic-study-lesson > :first-child { margin-top: 0; }
+.topic-study-lesson > :last-child { margin-bottom: 0; }
+.topic-study-check { margin-top: 27px; }
+.topic-study-check h2, .topic-study-score h3 { color: var(--ink, #254432); font: 800 1.375rem var(--font-heading); }
+.topic-study-score { background: var(--surface-muted, #edf7ec); }
+.topic-study-score[data-review="true"] { background: var(--warning-surface, #fff5eb); }
+.topic-study-score h3 { margin: 0; }
+.topic-study-score p { margin: 8px 0 12px; }
+.topic-study-submit { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.875rem; }

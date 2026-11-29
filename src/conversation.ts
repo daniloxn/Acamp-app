@@ -1,8 +1,9 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
-import type { Message, StudySubject } from './studySubjects';
+import { agentRequest } from './localAgentOptions';
+import { selectGuideSource, type Message, type StudySubject } from './studySubjects';
 
-/** Configuração escolhida pelo aluno para executar a IA instalada localmente. */
-export type StudyCliConfig = { program: string; args: string };
+/** Configuração do agente. Para NVIDIA, args guarda o identificador do modelo. */
+export type StudyCliConfig = { program: string; args: string; model?: string; effort?: string };
 export type CliStreamEvent = { kind: 'status' | 'step' | 'text' | 'diagnostic' | 'error'; text: string };
 
 /** Envia uma mensagem com histórico e contexto da matéria ao comando Tauri. */
@@ -24,15 +25,16 @@ export async function requestStudyReply(
     level: studySubject.level,
     conversationSummary: studySubject.conversationSummary,
     sources: studySubject.sources,
+    guide: studySubject.guide?.sourceId === selectGuideSource(studySubject.sources)?.id
+      ? studySubject.guide?.text : undefined,
   };
   if (!persistentSession || forceOneShot) {
     const statusText = forceOneShot
       ? 'Executando este comando diretamente no CLI.'
-      : 'Este CLI não mantém uma sessão de entrada; iniciando esta mensagem separadamente.';
+      : 'Consultando o agente com o contexto da matéria.';
     onStreamEvent({ kind: 'status', text: statusText });
     return invoke<string>('run_cli', {
-      program: cliConfig.program,
-      args: cliConfig.args,
+      ...agentRequest(cliConfig),
       prompt: promptText,
       history: previousMessages,
       context: studyContext,

@@ -18,8 +18,8 @@
 
 .reply-markdown :where(h1, h2, h3, h4, h5, h6) {
   margin: 1.25em 0 0.45em;
-  color: #20392b;
-  font-family: Manrope, sans-serif;
+  color: var(--ink, #20392b);
+  font-family: var(--font-heading);
   font-size: 1em;
   font-weight: 800;
   line-height: 1.35;
@@ -41,16 +41,16 @@
 .reply-markdown hr {
   margin-block: 1.2em;
   border: 0;
-  border-block-start: 1px solid #cddfca;
+  border-block-start: 1px solid var(--surface-strong, #cddfca);
 }
 
 .reply-markdown blockquote {
   padding-inline-start: 0.85em;
-  border-inline-start: 1px solid #85ab8d;
+  border-inline-start: 1px solid var(--ink-muted, #85ab8d);
 }
 
 .reply-markdown :where(code, pre) {
-  background: #eef3ec;
+  background: var(--surface-muted, #eef3ec);
 }
 
 .reply-markdown :not(pre) > code {
@@ -68,3 +68,24 @@
 
 .reply-markdown > :first-child { margin-block-start: 0; }
 .reply-markdown > :last-child { margin-block-end: 0; }
+
+.conversation .message-body {
+  max-width: min(100%, 68ch);
+  padding: 10px 13px;
+  border: 1px solid var(--surface-strong, #dfe8dc);
+  border-radius: 5px 15px 15px;
+  background: var(--surface, #fff);
+}
+.conversation .message.user { justify-content: flex-end; }
+.conversation .message.user .message-body {
+  max-width: min(86%, 54ch);
+  border-radius: 15px 5px 15px 15px;
+  background: var(--surface-muted, #eaf3e8);
+}
+.conversation .message.error .message-body { background: var(--danger-surface, #fff2ef); }
+.conversation .message-name { color: var(--ink-muted, #526b57); margin: 0 0 5px; font-size: .75rem; }
+.conversation .message-latest, .conversation .message.user:nth-last-child(2) {
+  animation: acamp-enter var(--motion-fast) var(--motion-ease) both;
+}
+.conversation .cli-progress { padding: 5px 8px; margin: 0 0 8px; }
+.conversation .cli-progress summary { cursor: pointer; }

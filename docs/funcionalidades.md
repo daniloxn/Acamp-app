@@ -21,14 +21,14 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 - O popup preserva histórico, rascunho, comandos e execução. Minimizar não cancela a resposta nem apaga o rascunho; o botão indica quando o ACAMP está respondendo. A seção recolhível **Contexto do assunto** permite editar etapa e nível e trocar de assunto. Sem assunto selecionado não há popup.
 - O aluno escreve uma mensagem e vê a resposta do CLI local.
 - As respostas da IA usam Markdown para títulos, ênfase, listas, separadores, citações e código. A formatação aparece durante a geração e ao retomar o histórico. Links são exibidos como referências copiáveis e imagens como texto alternativo.
-- Ao abrir o ACAMP, o aplicativo inicia uma sessão persistente do `agy` em segundo plano; as mensagens seguintes usam o mesmo processo e a mesma conversa. O processo é encerrado quando a janela fecha ou quando a configuração do CLI muda.
+- Quando o agente selecionado é `agy`, o aplicativo inicia uma sessão persistente em segundo plano; as mensagens seguintes usam o mesmo processo e a mesma conversa. O processo é encerrado quando a janela fecha ou quando a configuração do CLI muda.
 - Se o aluno escolher o Gemini CLI oficial, que não oferece o protocolo persistente usado pelo ACAMP, o app mantém compatibilidade abrindo uma execução por mensagem e identifica esse modo no indicador de conexão.
 - Pode criar um novo assunto, retomar a conversa desse assunto, escolher uma sugestão inicial e enviar com Enter; Shift+Enter cria uma nova linha.
 - A tela mostra espera, resposta vazia e erro de execução.
 - Comandos iniciados por `/` são encaminhados sem o prefixo de contexto do ACAMP. Consultas informativas como `/help` são executadas em uma chamada headless separada, enquanto skills e comandos personalizados compatíveis podem seguir pela sessão persistente. `/help` mostra a lista suportada pela versão instalada.
 - `/clear` remove as mensagens e o resumo da conversa da matéria e reinicia a sessão persistente do agente. `/compact` pede um resumo, mantém as mensagens antigas visíveis e inicia uma sessão usando o resumo como memória; a síntese consome uma chamada do CLI.
 - Com resumos compactados, somente o resumo substitui o histórico no contexto enviado ao agente. As mensagens completas continuam salvas localmente e visíveis.
-- No Tauri, a resposta do `agy`/`gemini` é enviada ao chat em partes à medida que o CLI as emite; enquanto aguarda, o chat mostra estados e etapas observáveis do processo, incluindo ferramentas quando o CLI as reporta.
+- No Tauri, a resposta da sessão persistente do `agy` é enviada ao chat em partes à medida que o CLI as emite; enquanto aguarda, o chat mostra estados e etapas observáveis do processo, incluindo ferramentas quando o CLI as reporta.
 - As etapas exibidas vêm dos eventos do CLI (inicialização, resposta, ferramenta, conclusão ou erro). O aplicativo não tenta apresentar raciocínio interno que o CLI não fornece.
 - Em uma nova sessão ou mudança de matéria, o histórico válido é enviado no contexto até o limite de 30 mensagens; comandos de barra e erros não entram como mensagens anteriores.
 - **Limites atuais:** não há streaming de tokens nem anexos no chat. O histórico é persistido somente no `localStorage` do perfil local.
@@ -36,8 +36,8 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 ## Configuração da IA — implementado em versão inicial
 
 - O aplicativo verifica a disponibilidade de um CLI e exibe o estado na interface.
-- No modo automático, tenta `agy` e depois `gemini`; aceita caminho de executável e argumentos personalizados.
-- Usa `agy --print` ou `gemini --prompt` quando não há argumentos personalizados.
+- O seletor permite Codex CLI, Claude Code, NVIDIA API, Antigravity, Gemini e executável personalizado. No Linux, o automático com argumentos em branco prioriza Codex e Claude Code.
+- Claude Code, Codex, Gemini e NVIDIA usam o contexto salvo a cada chamada. Veja [agentes de IA](agentes.md).
 - A configuração é salva no `localStorage` da interface. A chamada ao CLI ocorre no backend Rust do Tauri.
 - **Limites atuais:** não há seleção de modelo, gestão de credenciais ou persistência de conversas.
 
@@ -51,10 +51,9 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 
 - O arquivo é cadastrado no assunto. Ao criar um assunto com arquivo, a aba de guia abre e inicia a geração automaticamente, sem uma segunda escolha de arquivo.
 - O guia prioriza o primeiro PDF do assunto; caso não exista PDF, usa o primeiro DOCX, TXT ou MD. Um assunto com apenas links mostra instruções para acrescentar um arquivo.
-- Gera guia em Markdown com visão geral, tópicos para estudo, roteiro de revisão e perguntas de conferência.
-- Inclui uma seção separada de complementos sugeridos pela IA, rotulados como externos ao arquivo.
-- Usa referências a páginas, parágrafos ou linhas quando disponíveis no texto extraído.
-- O resultado é salvo no assunto e no cache em disco. Ao voltar para a aba, o guia existente é mostrado sem nova chamada à IA. Não há regeneração de um guia concluído; se a geração falhar, a nova tentativa depende de ação do aluno. Se o arquivo usado for removido, um novo guia pode ser gerado para o próximo arquivo selecionado pela regra acima.
+- Gera material didático em Markdown, com conceitos explicados por tema, exemplos do arquivo e revisão ativa. Usa referências à fonte como apoio às explicações.
+- O chat da matéria usa o guia como referência para responder dúvidas do aluno.
+- O resultado é salvo no assunto e no cache em disco. Ao voltar para a aba, o guia existente é mostrado sem nova chamada à IA. Guias no formato anterior podem ser atualizados pelo aluno. Se a geração falhar, a nova tentativa depende de ação do aluno. Se o arquivo usado for removido, um novo guia pode ser gerado para o próximo arquivo selecionado pela regra acima.
 - **Limites atuais:** até 15 MB, 80 páginas de PDF e 60 mil caracteres extraídos; PDFs digitalizados precisam de OCR; apenas um arquivo do assunto alimenta cada guia. Veja [detalhes](guia-de-estudo.md).
 
 ## Estudo inteligente — implementado em versão inicial
@@ -101,3 +100,11 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 - Fila persistente para tarefas pedidas enquanto o PC processador estiver desligado.
 
 Consulte [tarefas](tarefas.md) para os próximos passos e [vídeos e transcrição](videos-e-transcricao.md) para o fluxo de conteúdo.
+
+## Flashcards por assunto — implementado
+
+- Termos e explicações gerados do material do assunto. Avaliação em quatro níveis com rostinhos e revisão espaçada conforme a lembrança. O progresso fica salvo localmente. Veja [Flashcards](flashcards.md).
+
+## Teste por assunto — implementado
+
+- Prova cronometrada gerada sob demanda com quantidades de questões de marcar e abertas, duração e dificuldade escolhidas pelo aluno. A revisão combina correção das objetivas e resposta de referência para as abertas. Veja [Teste](teste.md).

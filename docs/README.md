@@ -8,7 +8,11 @@ Registro do projeto organizado por assunto. Leia os tópicos relacionados à tar
 - [Funcionalidades](funcionalidades.md): catálogo completo, com estado e comportamento esperado.
 - [Guia de estudo](guia-de-estudo.md): fluxo de arquivos, geração e limites atuais.
 - [Estudo inteligente](estudo-inteligente.md): questões, feedback, registro de respostas e adaptação por erros.
+- [Temas](temas.md) — seções temáticas, verificação de compreensão e notas.
+- [Teste](teste.md) — prova configurável, prazo e revisão de respostas.
+- [Flashcards](flashcards.md): termos, explicações e agendamento de revisão.
 - [Limites da IA](limites-cli.md): indicador de cotas do CLI, origem dos dados e restrições.
+- [Agentes de IA](agentes.md): seleção, autenticação e execução no chat, guias e questões.
 - [Comandos do CLI](comandos-cli.md): comandos de barra disponíveis no chat e diferenças entre comandos do ACAMP e do agente.
 - [Aplicativo atual](aplicativo.md): arquitetura e funcionalidades já implementadas.
 - [Tecnologias e arquitetura](arquitetura.md): frameworks, comunicação e abordagem técnica.
@@ -16,5 +20,6 @@ Registro do projeto organizado por assunto. Leia os tópicos relacionados à tar
 - [Estrutura de pastas](estrutura.md): função de cada pasta do projeto e da documentação.
 - [Vídeos e transcrição](videos-e-transcricao.md): fluxo de conteúdo, referências e melhorias.
 - [Conexão entre computadores](conexao-remota.md): proposta para processamento na máquina com GPU.
+- [Plano de UX/UI](ux-ui.md) — carregamento, movimento, chat, aparência e boas-vindas.
 - [Tarefas futuras](tarefas.md): próximos passos e decisões em aberto.
 - [Decisões e caminhos descartados](decisoes.md): motivos para escolhas e reversões.

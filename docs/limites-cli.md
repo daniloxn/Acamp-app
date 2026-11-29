@@ -9,6 +9,8 @@
 - Se a consulta falhar, o detalhe expansível mostra o erro e oferece atualização manual. Uma consulta periódica não impede o uso do chat.
 - Quando o CLI ativo é `gemini`, o painel informa que a cota total não pode ser consultada automaticamente por este fluxo. O usuário pode verificar `/stats model` no terminal interativo do Gemini CLI.
 
+- Codex, Claude Code e NVIDIA informam que a consulta automática está indisponível.
+
 ## Limites
 
 - Os percentuais do `agy` são os valores reportados pelo provedor no instante da consulta; podem incluir uso feito fora do ACAMP e mudar entre atualizações.

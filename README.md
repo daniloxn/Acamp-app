@@ -11,10 +11,10 @@ npm run tauri dev
 
 `npm run dev` abre apenas uma prévia da interface no navegador. A execução do CLI funciona no aplicativo Tauri.
 
-## Conectar um CLI
+## Escolher um agente
 
-Por padrão, o ACAMP procura `agy` e, se não encontrá-lo, tenta `gemini`. Usa `agy --print` ou `gemini --prompt` para enviar a conversa. Abra **Configurar CLI** para escolher um deles ou informar um caminho completo.
+Abra **Configurar agente** e selecione Codex CLI, Claude Code, NVIDIA API, Antigravity ou Gemini. Para usar um CLI, instale-o e autentique-o antes de abrir o aplicativo. Para usar a NVIDIA, selecione **NVIDIA API**, cole a chave na primeira configuração, clique em **Testar conexão** e escolha um modelo de chat no catálogo.
 
-Argumentos personalizados são opcionais. O marcador `{prompt}` é substituído pelo texto da conversa. Se o marcador não estiver nos argumentos, o texto é enviado pela entrada padrão do processo. O ACAMP exibe a saída padrão como resposta e a saída de erro quando o comando falha.
+No Linux, o modo automático com argumentos em branco procura Codex e Claude Code antes de Antigravity e Gemini. Também é possível informar um caminho completo. Consulte [configuração dos agentes](docs/agentes.md).
 
-Nesta máquina, `agy` e `gemini` foram encontrados. Uma chamada curta com `agy --print` retornou uma resposta corretamente.
+Para verificar uma resposta real da NVIDIA antes de abrir o aplicativo, veja o [teste pelo terminal](docs/agentes.md#teste-real-da-resposta-nvidia-pelo-terminal).

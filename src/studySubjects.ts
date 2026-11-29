@@ -1,3 +1,8 @@
+import type { TopicStudy } from './topicStudyModel';
+import type { TopicProgress } from './studyProgressModel';
+import type { TestAttempt } from './studyTestModel';
+import type { Flashcard, FlashcardDeck } from './flashcardSchedule';
+
 /** Tipos compartilhados pelo histórico da conversa e pelos materiais da matéria. */
 export type Message = { role: 'user' | 'assistant'; text: string; error?: boolean; command?: boolean };
 export type SubjectSource = { id: string; kind: 'file' | 'link'; name: string; text: string; url?: string };
@@ -10,10 +15,32 @@ export type StudySubject = {
   messages: Message[];
   conversationSummary?: string;
   sources: SubjectSource[];
-  guide?: { sourceId: string; text: string };
+  guide?: { sourceId: string; text: string; version?: number };
   guideAttemptedSourceId?: string;
+  flashcardDeck?: FlashcardDeck;
+  testReviewCards?: Flashcard[];
+  testAttempt?: TestAttempt;
+  topicHistory?: TopicProgress[];
+  topicStudies?: TopicStudy[];
   updatedAt: number;
 };
+
+/** Escolhe o arquivo usado pelo guia, dando prioridade ao primeiro PDF. */
+export function selectGuideSource(sources: SubjectSource[]): SubjectSource | undefined {
+  const files = sources.filter(source => source.kind === 'file');
+  return files.find(source => source.name.toLowerCase().endsWith('.pdf')) ?? files[0];
+}
+
+/** Seleciona o baralho que corresponde ao material atual da matéria. */
+export function selectSubjectFlashcardDeck(subject: StudySubject): FlashcardDeck | undefined {
+  const source = selectGuideSource(subject.sources);
+  return subject.flashcardDeck?.sourceId === source?.id ? subject.flashcardDeck : undefined;
+}
+
+/** Reúne os cartões salvos da prova e os do baralho referente ao arquivo atual. */
+export function selectSubjectFlashcards(subject: StudySubject): Flashcard[] {
+  return [...(subject.testReviewCards ?? []), ...(selectSubjectFlashcardDeck(subject)?.cards ?? [])];
+}
 
 const SUBJECT_STORAGE_KEY = 'acamp-study-subjects-v1';
 

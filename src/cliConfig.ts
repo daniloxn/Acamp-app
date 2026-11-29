@@ -13,6 +13,8 @@ export function loadCliConfig(): StudyCliConfig {
     return {
       program: typeof candidateConfig.program === 'string' ? candidateConfig.program : DEFAULT_CLI_CONFIG.program,
       args: typeof candidateConfig.args === 'string' ? candidateConfig.args : DEFAULT_CLI_CONFIG.args,
+      model: typeof candidateConfig.model === 'string' ? candidateConfig.model : undefined,
+      effort: typeof candidateConfig.effort === 'string' ? candidateConfig.effort : undefined,
     };
   } catch {
     return DEFAULT_CLI_CONFIG;

@@ -1,4 +1,5 @@
-import type { FormEvent, KeyboardEvent, RefObject } from 'react';
+import { useChatScroll } from './useChatScroll';
+import type { FormEvent, KeyboardEvent } from 'react';
 import { ArrowUp, Command, LoaderCircle, Sparkles } from 'lucide-react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import type { Message, StudySubject } from './studySubjects';
@@ -11,9 +12,10 @@ type Props = {
   messages: Message[];
   inputText: string;
   waitingForReply: boolean;
+  canSend: boolean;
   streamingReply: string;
   cliProgressSteps: string[];
-  bottomRef: RefObject<HTMLDivElement | null>;
+  open: boolean;
   onInputChange: (value: string) => void;
   onSend: (value?: string) => void;
   onSubjectUpdate: (patch: Partial<StudySubject>) => void;
@@ -35,6 +37,11 @@ function StudyReplyMarkdown({ replyText }: { replyText: string }) {
 
 /** Renderiza o contexto da matéria, as mensagens e o campo de envio da conversa. */
 export default function StudyConversation(props: Props) {
+  const scroll = useChatScroll(props.open, props.streamingReply + ':' + props.cliProgressSteps.join('\n') + props.waitingForReply, props.messages.length);
+  const visibleMessages = props.waitingForReply
+    ? [...props.messages, { role: 'assistant' as const, text: props.streamingReply, error: false }]
+    : props.messages;
+
   function submitMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     props.onSend();
@@ -54,31 +61,31 @@ export default function StudyConversation(props: Props) {
       <label>Nível<select aria-label="Nível de aprendizagem" value={props.subject.level} onChange={event => props.onSubjectUpdate({ level: event.target.value as StudySubject['level'] })}><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></label>
       <button onClick={props.onSwitchSubject}>Trocar assunto</button>
     </div></details>
-    <div className="conversation">{props.messages.length === 0 ? <section className="welcome"><div className="welcome-icon"><Sparkles size={25}/></div><h1>O que vamos aprender hoje?</h1><p>Traga uma dúvida, um tema ou uma meta de estudo. Comece com uma pergunta ou escolha um ponto de partida.</p><div className="suggestions">{starterPrompts.map(promptText => <button key={promptText} onClick={() => props.onInputChange(promptText)}>{promptText}<ArrowUp size={15}/></button>)}</div></section> : <div className="thread" aria-live="polite">
-      {props.messages.map((message, messageIndex) => <div className={`message ${message.role} ${message.error ? 'error' : ''}`} key={messageIndex}>
-        <div className="avatar">{message.role === 'user' ? 'V' : <Sparkles size={16}/>}</div>
-        <div className="message-body">
-          <div className="message-name">{message.role === 'user' ? 'Você' : message.error ? 'Falha na execução' : 'ACAMP'}</div>
-          {message.role === 'assistant' && !message.error
-            ? <StudyReplyMarkdown replyText={message.text}/>
-            : <div className="message-text">{message.text}</div>}
-        </div>
-      </div>)}
-      {props.waitingForReply && <div className="message assistant">
-        <div className="avatar"><Sparkles size={16}/></div>
-        <div className="message-body">
-          <div className="message-name">ACAMP</div>
-          {props.cliProgressSteps.length > 0 && <div className="cli-progress" aria-live="polite">
-            <strong><LoaderCircle size={15} className="spin"/> Atividade do CLI</strong>
-            <ol>{props.cliProgressSteps.map((step, stepIndex) => <li key={`${stepIndex}-${step}`}>{step}</li>)}</ol>
-          </div>}
-          {props.streamingReply
-            ? <StudyReplyMarkdown replyText={props.streamingReply}/>
-            : <div className="working"><LoaderCircle size={16} className="spin"/> Aguardando os primeiros dados do CLI...</div>}
-        </div>
-      </div>}
-      <div ref={props.bottomRef}/>
+    <div className="chat-reading-area"><div className="conversation" ref={scroll.region} onScroll={scroll.handleScroll}>{visibleMessages.length === 0 ? <section className="welcome"><div className="welcome-icon"><Sparkles size={25}/></div><h1>O que vamos aprender hoje?</h1><p>Traga uma dúvida, um tema ou uma meta de estudo. Comece com uma pergunta ou escolha um ponto de partida.</p><div className="suggestions">{starterPrompts.map(promptText => <button key={promptText} onClick={() => props.onInputChange(promptText)}>{promptText}<ArrowUp size={15}/></button>)}</div></section> : <div className="thread">
+      {visibleMessages.map((message, messageIndex) => {
+        const pending = props.waitingForReply && messageIndex === props.messages.length;
+        return <div className={`message ${message.role} ${message.error ? 'error' : ''} ${messageIndex === visibleMessages.length - 1 ? 'message-latest' : ''}`} key={messageIndex}>
+          {message.role === 'assistant' && <div className="avatar" aria-hidden="true"><Sparkles size={16}/></div>}
+          <div className="message-body">
+            <div className="message-name">{message.role === 'user' ? 'Você' : message.error ? 'Falha na execução' : 'ACAMP'}</div>
+            {pending && props.cliProgressSteps.length > 0 && <details className="cli-progress">
+              <summary>Atividade do agente</summary>
+              <ol>{props.cliProgressSteps.map((step, index) => <li key={index}>{step}</li>)}</ol>
+            </details>}
+            {pending && !message.text
+              ? <div className="working"><LoaderCircle size={16} className="spin" aria-hidden="true"/> Preparando resposta…</div>
+              : message.role === 'assistant' && !message.error
+                ? <StudyReplyMarkdown replyText={message.text}/>
+                : <div className="message-text">{message.text}</div>}
+          </div>
+        </div>;
+      })}
     </div>}</div>
-    <div className="composer-area"><form className="composer" onSubmit={submitMessage}><textarea aria-label="Sua mensagem" placeholder="Pergunte qualquer coisa sobre seus estudos..." value={props.inputText} onChange={event => props.onInputChange(event.target.value)} onKeyDown={handleComposerKeyDown} rows={2}/><div className="composer-footer"><span><Command size={14}/> Enter para enviar · Shift+Enter para nova linha</span><button type="submit" aria-label="Enviar mensagem" disabled={!props.inputText.trim() || props.waitingForReply}><ArrowUp size={19}/></button></div></form><div className="composer-hint">/help mostra os comandos do CLI · /clear limpa · /compact resume a conversa.</div></div>
+    {scroll.awayFromEnd && <button className="chat-jump secondary" type="button" onClick={scroll.jumpToEnd}>Ir para o final</button>}
+    </div>
+    <span className="visually-hidden" role="status">{props.waitingForReply
+      ? props.streamingReply ? 'Resposta em andamento.' : 'Preparando resposta.'
+      : props.messages.at(-1)?.role === 'assistant' ? props.messages.at(-1)?.error ? 'Falha ao gerar a resposta.' : 'Resposta disponível.' : ''}</span>
+    <div className="composer-area"><form className="composer" onSubmit={submitMessage}><textarea aria-label="Sua mensagem" placeholder="Pergunte qualquer coisa sobre seus estudos..." value={props.inputText} onChange={event => props.onInputChange(event.target.value)} onKeyDown={handleComposerKeyDown} rows={2}/><div className="composer-footer"><span><Command size={14}/> Enter para enviar · Shift+Enter para nova linha</span><button type="submit" aria-label="Enviar mensagem" disabled={!props.inputText.trim() || !props.canSend}><ArrowUp size={19}/></button></div></form><div className="composer-hint">/help mostra os comandos disponíveis · /clear limpa · /compact resume a conversa.</div></div>
   </>;
 }

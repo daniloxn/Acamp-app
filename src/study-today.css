@@ -1,0 +1,58 @@
+/* A fila e as sessões seguem a navegação e a paleta da matéria aberta. */
+.study-today-page .guide-heading { margin-bottom: 24px; }
+
+.study-today-panel {
+  padding: 18px;
+  border: 1px solid var(--surface-strong, #dce8da);
+  border-radius: 15px;
+  background: var(--surface, #fff);
+  color: var(--ink, #294337);
+}
+.study-today-panel-heading { display: flex; align-items: center; gap: 8px; }
+.study-today-panel-heading :is(h2, h3) { margin: 0; font: 800 0.9375rem var(--font-heading); }
+.study-today-queue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--surface-strong, #e4ede2);
+}
+.study-today-queue > span { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8125rem; font-weight: 700; }
+.study-today-review {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-muted, #edf5eb);
+  color: var(--ink, #2d5b40);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.study-today-review:hover { background: var(--surface-muted, #e0efde); }
+.study-today-review:focus-visible { outline: 2px solid var(--ink-muted, #49815a); outline-offset: 2px; }
+
+/* Sessão temporizada e evidências de prática no Início. */
+.study-session-start {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.study-session-start p, .study-session-meta { margin: 7px 0 0; color: var(--ink-muted, #526b57); font-size: 0.8125rem; line-height: 1.5; }
+.study-session-actions { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; }
+.study-session-actions label { display: grid; gap: 4px; color: var(--ink, #365844); font-size: 0.75rem; font-weight: 750; }
+.study-session-actions .agent-select-trigger { min-width: 100px; margin-top: 4px; }
+.study-session { margin-bottom: 14px; }
+.study-session-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.study-session-header h3 { margin: 0; font: 800 1.125rem var(--font-heading); }
+.study-session h4 { margin: 14px 0; overflow-wrap: anywhere; font-size: 1.0625rem; }
+.study-session-next, .study-session-close { margin-top: 14px; }
+.study-session-next + .study-session-close { margin-inline-start: 8px; }

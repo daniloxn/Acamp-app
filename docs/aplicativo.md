@@ -4,11 +4,13 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 
 ## Implementado
 
+- Animações de abertura e navegação, skeletons por atividade, chat com bolhas de streaming e rolagem condicional, configurações locais de perfil e aparência. Veja [UX/UI](ux-ui.md).
+
 - Conversa exclusivamente no chat flutuante, no canto inferior direito das abas de guia e estudo inteligente, com minimização e preservação do rascunho e da execução. Etapa e nível ficam em **Contexto do assunto**, dentro do popup. A antiga aba e a ação de expandir foram removidas; abrir um assunto leva ao guia.
 - Base desktop com Tauri 2, React e TypeScript.
 - Tela de conversa que formata as respostas da IA em Markdown durante a geração e no histórico. Mensagens do aluno, erros e estado de execução do CLI aparecem como texto simples.
 - Configuração de executável e argumentos personalizados.
-- Detecção automática de `agy` e, caso não esteja disponível, `gemini`. O backend usa `agy --print` ou `gemini --prompt`.
+- Seleção de Codex CLI, Claude Code, NVIDIA API, Antigravity ou Gemini para chat, guias e questões. Veja [agentes de IA](agentes.md).
 - Vite configurado para ignorar `src-tauri/target` durante o desenvolvimento.
 - Aba **Guia de estudo** que usa automaticamente o arquivo cadastrado no assunto e gera o resultado pelo CLI local, sem novo upload na aba.
 - Tela inicial de assuntos. Cada assunto tem objetivo, etapa, nível declarado e conversa própria, persistidos no `localStorage`.
@@ -18,6 +20,10 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 - O chat encaminha comandos de barra do `agy` sem acrescentar o texto de contexto do ACAMP. Consultas que o modo persistente não aceita são executadas isoladamente. `/clear` apaga o histórico da matéria e reinicia a sessão; `/compact` resume o contexto, mantém as mensagens visíveis e inicia uma sessão com o resumo salvo. `/help` consulta os comandos aceitos pela versão instalada.
 - Cadastro e edição de materiais por assunto: arquivos extraídos localmente e links de referência. O chat recebe trechos dos arquivos, com limite de 10 mil caracteres por chamada.
 - Guia persistido por assunto no `localStorage` e em cache no diretório de dados do aplicativo; a geração inicia ao criar assunto com arquivo e prioriza PDF. A reabertura reutiliza o guia sem executar o CLI novamente.
+- O **Início** mostra a lista de assuntos e suas ações. **Continuar** retoma a última aba para o assunto visitado mais recentemente.
+- A aba **Estudar hoje** fica dentro de cada assunto. A sessão rápida de 5, 10 ou 15 minutos usa apenas os cartões disponíveis e os erros do último teste daquela matéria. O atalho para os flashcards mostra a contagem atual. As atividades concluídas ficam salvas.
+- A aba **Temas** gera uma seção didática e cinco perguntas sobre o tema. A última nota aparece na lista da matéria. Os registros anteriores de testes, sessões rápidas e cartões ficam salvos.
+- A barra lateral pode ser recolhida pelo botão no topo. A aba **Início** contém a lista de assuntos. A logo abre essa tela e permanece visível na barra recolhida, junto dos ícones de navegação. A preferência de largura é salva localmente. Janelas estreitas usam a navegação compacta do assunto.
 - Indicador lateral compacto de limites do CLI: menor percentual do `agy` no botão, detalhes ao passar o mouse ou expandir, atualização silenciosa em segundo plano e indicação quando Gemini não oferece consulta automática.
 - Aba **Estudo inteligente** com rodadas de seis questões, feedback por alternativa incorreta, registro de respostas no backend e geração adaptativa após a rodada.
 - A primeira rodada do estudo inteligente é preparada em segundo plano ao salvar um assunto com arquivo; abrir a aba carrega o resultado salvo.
@@ -46,3 +52,7 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 ## Limite atual
 
 O aplicativo ainda não extrai conteúdo de links de vídeo, legendas, transcreve áudio ou conecta computadores. O guia de estudo por arquivo ainda não tem OCR nem síntese de múltiplos arquivos.
+
+- Para a seleção de agentes, a build do frontend e os oito testes do backend passaram no Linux, incluindo a extração da mensagem final do Codex. As chamadas autenticadas dos novos provedores ainda não foram verificadas.
+
+- O teste de inferência NVIDIA pelo terminal retornou uma resposta real em português com `mistralai/mistral-large-4-1t-a52b`, sem iniciar a janela Tauri. Instruções em [agentes de IA](agentes.md#teste-real-da-resposta-nvidia-pelo-terminal).
