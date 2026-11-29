@@ -111,7 +111,7 @@ export default function Flashcards({ subject, config, isTauri, onDeck, onRate, o
       <Layers2 size={25} aria-hidden="true"/>
       <h2>{source ? 'Crie seu baralho' : 'Adicione um material de estudo'}</h2>
       <p>{source ? <>O ACAMP seleciona os termos mais importantes de <strong>{source.name}</strong> e explica cada um no verso.</>
-        : 'Adicione um PDF, DOCX, TXT ou MD ao assunto para criar os cartões.'}</p>
+        : 'Adicione um PDF, DOCX, PPTX, TXT ou MD ao assunto para criar os cartões.'}</p>
       {!source ? <button type="button" className="generate-button" onClick={onMaterials}>Abrir materiais do assunto</button>
         : generateButton}
       {source && !isTauri && <p>Abra o ACAMP no aplicativo desktop para gerar cartões.</p>}

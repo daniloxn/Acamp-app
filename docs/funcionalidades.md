@@ -10,7 +10,7 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 - Cada assunto guarda a etapa atual e o histórico de conversa separadamente no `localStorage` do computador. A lista ordena os assuntos pela atividade mais recente.
 - A lista oferece **Apagar** em cada assunto. Uma confirmação identifica a matéria e avisa que conversa, materiais, guia e histórico de questões serão removidos. Cancelar preserva todos os dados.
 - O aluno pode editar a etapa e o nível na tela de conversa. O chat recebe assunto, objetivo, etapa, nível e histórico como contexto.
-- No cadastro ou na edição do assunto, pode anexar arquivos PDF, DOCX, TXT e MD e registrar links HTTP/HTTPS. Um assunto novo exige ao menos um material. Os arquivos são extraídos localmente e os trechos de texto entram no contexto do chat. O aluno pode remover materiais na edição.
+- No cadastro ou na edição do assunto, pode anexar arquivos PDF, DOCX, PPTX, TXT e MD (por seleção ou arrastando e soltando na área animada do formulário) e registrar links HTTP/HTTPS. Um assunto novo exige ao menos um material. Os arquivos são extraídos localmente e os trechos de texto entram no contexto do chat. O aluno pode remover materiais na edição.
 - Links ficam associados ao assunto como referências, sem extração automática. O prompt proíbe a IA de afirmar que leu o conteúdo do link sem acesso comprovado.
 - **Limite do contexto:** cada chamada do chat recebe até 10 mil caracteres dos arquivos, com até 4 mil por arquivo, além dos links. Materiais maiores continuam salvos, mas o chat ainda não faz busca inteligente em todo o conteúdo.
 - **Limites atuais:** nível e etapa são informados pelo aluno, sem avaliação automática; armazenamento local ao mesmo perfil do aplicativo, sem sincronização entre computadores. A interface avisa quando o armazenamento local falha.
@@ -50,11 +50,11 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 ## Guia de estudo por arquivo — implementado em versão inicial
 
 - O arquivo é cadastrado no assunto. Ao criar um assunto com arquivo, a aba de guia abre e inicia a geração automaticamente, sem uma segunda escolha de arquivo.
-- O guia prioriza o primeiro PDF do assunto; caso não exista PDF, usa o primeiro DOCX, TXT ou MD. Um assunto com apenas links mostra instruções para acrescentar um arquivo.
+- O guia prioriza o primeiro PDF do assunto; caso não exista PDF, usa o primeiro DOCX, PPTX, TXT ou MD. Um assunto com apenas links mostra instruções para acrescentar um arquivo.
 - Gera material didático em Markdown, com conceitos explicados por tema, exemplos do arquivo e revisão ativa. Usa referências à fonte como apoio às explicações.
 - O chat da matéria usa o guia como referência para responder dúvidas do aluno.
 - O resultado é salvo no assunto e no cache em disco. Ao voltar para a aba, o guia existente é mostrado sem nova chamada à IA. Guias no formato anterior podem ser atualizados pelo aluno. Se a geração falhar, a nova tentativa depende de ação do aluno. Se o arquivo usado for removido, um novo guia pode ser gerado para o próximo arquivo selecionado pela regra acima.
-- **Limites atuais:** até 15 MB, 80 páginas de PDF e 60 mil caracteres extraídos; PDFs digitalizados precisam de OCR; apenas um arquivo do assunto alimenta cada guia. Veja [detalhes](guia-de-estudo.md).
+- **Limites atuais:** até 15 MB, 80 páginas de PDF, 150 slides de PPTX e 60 mil caracteres extraídos; PDFs digitalizados ou slides apenas com imagens precisam de OCR; apenas um arquivo do assunto alimenta cada guia. Veja [detalhes](guia-de-estudo.md).
 
 ## Estudo inteligente — implementado em versão inicial
 

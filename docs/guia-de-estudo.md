@@ -7,8 +7,8 @@ O aluno fornece um material próprio e o ACAMP monta um guia de estudo. O guia o
 ## Implementado
 
 - Aba **Guia de estudo** na navegação do assunto.
-- Arquivos PDF, DOCX, TXT e MD são adicionados no cadastro ou na edição do assunto, com limite de 15 MB por arquivo. Não há seletor de arquivo dentro da aba de guia.
-- Extração local do texto. PDFs mantêm referências de página; DOCX recebe referências de parágrafo; TXT/MD recebem referências de linha.
+- Arquivos PDF, DOCX, PPTX, TXT e MD são adicionados no cadastro ou na edição do assunto (clique ou arrastar e soltar), com limite de 15 MB por arquivo. Não há seletor de arquivo dentro da aba de guia.
+- Extração local do texto. PDFs mantêm referências de página; DOCX recebe referências de parágrafo; PPTX recebe referências de slide (`[Slide N]`); TXT/MD recebem referências de linha.
 - Mensagens para arquivos ilegíveis, grandes ou sem texto suficiente aparecem ao cadastrá-los.
 - O backend divide textos de até 60 mil caracteres em partes de até 9 mil caracteres e pede ao agente configurado uma seção didática em Markdown para cada parte. O guia reúne as seções na ordem da fonte. Cada seção explica os termos e conceitos, apresenta os detalhes e exemplos do trecho e encerra com revisão ativa. Páginas, parágrafos e linhas servem de apoio quando confirmados no material.
 - O chat da matéria também recebe até 12 mil caracteres do guia como referência para explicar dúvidas. Quando o guia é maior, o chat recebe um aviso de que pode precisar pedir ao aluno o trecho relevante.

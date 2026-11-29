@@ -56,6 +56,7 @@ Os projetos externos consultados estão em `C:\Users\danil\Documents\Acamp` e `C
 | `src/StudyToday.tsx` e `src/study-today.css` | Fila de cartões e entrada da sessão rápida dentro do assunto. |
 | `src/studyNavigation.ts` | Abas e persistência do último destino de estudo. |
 | `src/SubjectDashboard.tsx` | Lista e formulário de matérias. |
+| `src/FileDropzone.tsx` e `src/file-dropzone.css` | Área de arrastar e soltar arquivos com animações de hover, entrada na pasta e envio. |
 | `src/StudyConversation.tsx` | Interface do chat e contexto da matéria. |
 | `src/FloatingStudyChat.tsx` | Único acesso à conversa: painel flutuante não modal, abertura, minimização e foco. |
 | `src/floating-study-chat.css` | Layout responsivo do popup e ajustes da conversa compacta. |

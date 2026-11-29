@@ -66,6 +66,22 @@ pub(crate) fn agent_kind(program: &str) -> AgentKind {
     }
 }
 
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+/// Cria um comando de CLI sem janela de console no Windows e sem propagar a chave NVIDIA.
+pub(crate) fn hidden_cli_command(executable: &str) -> Command {
+    let mut command = Command::new(executable);
+    command.env_remove("NVIDIA_API_KEY");
+    // Evita que o Windows abra janelas de cmd/terminal para processos de console iniciados pela GUI.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
+}
+
 pub(crate) fn resolved_program(program: &str, args: &str) -> Result<String, String> {
     validate_program(program)?;
     let commands = if program == "auto" && cfg!(target_os = "linux") && args.trim().is_empty() {
@@ -77,7 +93,7 @@ pub(crate) fn resolved_program(program: &str, args: &str) -> Result<String, Stri
     };
     for command in commands {
         let candidate = if cfg!(windows) && command == "gemini" { "gemini.cmd" } else { command };
-        if Command::new(candidate).env_remove("NVIDIA_API_KEY").arg("--version").stdout(Stdio::null()).stderr(Stdio::null())
+        if hidden_cli_command(candidate).arg("--version").stdout(Stdio::null()).stderr(Stdio::null())
             .status().is_ok_and(|status| status.success())
         {
             return Ok(candidate.to_owned());
@@ -119,7 +135,7 @@ pub(crate) fn complete_study_turn(app: &tauri::AppHandle, program: String, args:
     if prompt.trim_start().starts_with('/') && kind == AgentKind::Legacy {
         let mut command_arguments = cli_arguments_without_prompt_and_formats(&args)?;
         command_arguments.extend(["--print".into(), prompt.trim().to_string()]);
-        let output = Command::new(&executable).env_remove("NVIDIA_API_KEY").args(command_arguments)
+        let output = hidden_cli_command(&executable).args(command_arguments)
             .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped())
             .spawn().map_err(|error| format!("Não foi possível executar o comando do CLI: {error}"))?
             .wait_with_output().map_err(|error| format!("Falha ao aguardar o comando do CLI: {error}"))?;
@@ -137,7 +153,7 @@ pub(crate) fn complete_study_turn(app: &tauri::AppHandle, program: String, args:
     let has_placeholder = effective_args.contains("{prompt}");
     let parsed = parse_args(effective_args)?;
     let actual_args: Vec<String> = parsed.into_iter().map(|a| a.replace("{prompt}", &transcript)).collect();
-    let mut child = Command::new(&executable).env_remove("NVIDIA_API_KEY").args(actual_args)
+    let mut child = hidden_cli_command(&executable).args(actual_args)
         .stdin(if has_placeholder { Stdio::null() } else { Stdio::piped() })
         .stdout(Stdio::piped()).stderr(Stdio::piped())
         .spawn().map_err(|e| format!("Não foi possível iniciar '{executable}': {e}"))?;
@@ -184,8 +200,7 @@ fn start_cli_session_blocking(app: &tauri::AppHandle, program: String, args: Str
         return Ok(AgentConnection { name: executable, persistent: false });
     }
     let persistent_args = persistent_session_arguments(&args)?;
-    let mut child = Command::new(&executable)
-        .env_remove("NVIDIA_API_KEY")
+    let mut child = hidden_cli_command(&executable)
         .args(persistent_args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -677,7 +692,7 @@ fn parse_args(input: &str) -> Result<Vec<String>, String> {
 
 #[cfg(test)]
 mod session_argument_tests {
-    use super::{create_persistent_turn_prompt, create_study_transcript, persistent_session_arguments, verify_session_subject, StudyContext, CHAT_REPLY_STYLE};
+    use super::{create_persistent_turn_prompt, create_study_transcript, hidden_cli_command, persistent_session_arguments, verify_session_subject, StudyContext, CHAT_REPLY_STYLE};
     use std::sync::Mutex;
 
     fn study_context() -> StudyContext {
@@ -720,6 +735,25 @@ mod session_argument_tests {
         for prompt_flag in ["--print {prompt}", "--print={prompt}", "--prompt-interactive '{prompt}'", "-i={prompt}"] {
             let args = format!("{prompt_flag} --model gemini-3.8-flash --effort high");
             assert_eq!(persistent_session_arguments(&args).unwrap(), expected);
+        }
+    }
+
+    #[test]
+    fn hidden_cli_command_clears_nvidia_key_and_runs_without_console() {
+        let command = hidden_cli_command("cmd");
+        let cleared_key = command
+            .get_envs()
+            .find(|(name, _)| *name == "NVIDIA_API_KEY")
+            .map(|(_, value)| value);
+        assert_eq!(cleared_key, Some(None));
+        #[cfg(windows)]
+        {
+            let output = hidden_cli_command("cmd")
+                .args(["/C", "echo", "ok"])
+                .output()
+                .expect("cmd deve executar em segundo plano no Windows");
+            assert!(output.status.success());
+            assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "ok");
         }
     }
 }

@@ -1,4 +1,5 @@
 import { useStudyListMotion } from './useStudyListMotion';
+import FileDropzone from './FileDropzone';
 import { BookOpen, Plus, Trash2, X } from 'lucide-react';
 import type { StudyDestination, StudyTab } from './studyNavigation';
 import type { StudySubject, SubjectSource } from './studySubjects';
@@ -41,13 +42,13 @@ export default function SubjectDashboard(props: Props) {
   return <div className="subjects-page study-tab-enter">
     {props.profileName && <p className="profile-greeting">Olá, {props.profileName}!</p>}
     <div className="subjects-intro"><h1>Assuntos</h1>{!props.formOpen && <button className="primary subject-new" type="button" onClick={props.onOpenForm}><Plus size={17}/> Novo assunto</button>}</div>
-    {props.formOpen && <form className="subject-create" onSubmit={event => { event.preventDefault(); props.onSubmit(); }}>
+    {props.formOpen && <form className="subject-create" onDragOver={event => event.preventDefault()} onDrop={event => event.preventDefault()} onSubmit={event => { event.preventDefault(); props.onSubmit(); }}>
       <div className="subject-form-head"><h2>{props.editingId ? 'Editar assunto e materiais' : 'Novo assunto'}</h2><button type="button" className="secondary" onClick={props.onCancelForm}>Cancelar</button></div>
       <label>Nome do assunto<input value={props.newName} onChange={event => props.onNameChange(event.target.value)} maxLength={80} placeholder="Ex.: Biologia celular" required/></label>
       <label>Objetivo (opcional)<input value={props.newGoal} onChange={event => props.onGoalChange(event.target.value)} maxLength={200} placeholder="Ex.: preparar a prova de sexta-feira"/></label>
       <label>Como você se avalia hoje?<select value={props.newLevel} onChange={event => props.onLevelChange(event.target.value as StudySubject['level'])}><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></label>
       <div className="source-editor"><h3>Materiais para estudar</h3><p>Adicione arquivos com o conteúdo do estudo ou links de referência. Você também pode acrescentar materiais depois.</p>
-        <label className="file-add">{props.readingFile ? 'Lendo arquivos...' : 'Adicionar arquivos PDF, DOCX, TXT ou MD'}<input type="file" accept=".pdf,.docx,.txt,.md" multiple disabled={props.readingFile} onChange={event => { props.onAddFiles(event.target.files); event.target.value = ''; }}/></label>
+        <FileDropzone accept=".pdf,.docx,.pptx,.txt,.md" reading={props.readingFile} onAddFiles={props.onAddFiles}/>
         <div className="link-add"><input aria-label="Link do material" type="url" placeholder="https://..." value={props.linkInput} onChange={event => props.onLinkChange(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); props.onAddLink(); } }}/><button type="button" className="secondary" onClick={props.onAddLink}>Adicionar link</button></div>
         {props.draftSources.map(source => <div className="source-row" key={source.id}><span>{source.kind === 'file' ? 'Arquivo' : 'Link'} · {source.name}</span><button type="button" aria-label={`Remover ${source.name}`} onClick={() => props.onRemoveSource(source.id)}><X size={16}/></button></div>)}
         <small>O texto dos arquivos será usado no chat. Links são referências; o ACAMP ainda não lê automaticamente seu conteúdo.</small>{props.sourceError && <p className="source-error" role="alert">{props.sourceError}</p>}

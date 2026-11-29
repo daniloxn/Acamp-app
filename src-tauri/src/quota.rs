@@ -1,7 +1,7 @@
 //! Consulta e normalização das cotas informadas pelo CLI configurado.
 use serde::Serialize;
-use std::process::{Command, Stdio};
-use crate::cli::{agent_kind, resolved_program, AgentKind};
+use std::process::Stdio;
+use crate::cli::{agent_kind, hidden_cli_command, resolved_program, AgentKind};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,7 +26,7 @@ pub(crate) async fn get_cli_usage(program: String, args: String) -> Result<CliUs
             };
             return Ok(CliUsage { provider: executable, available: false, message: message.into(), groups: Vec::new() });
         }
-        let output = Command::new(&executable).env_remove("NVIDIA_API_KEY").args(["--print", "/usage", "--output-format", "json"])
+        let output = hidden_cli_command(&executable).args(["--print", "/usage", "--output-format", "json"])
             .stdout(Stdio::piped()).stderr(Stdio::piped()).output()
             .map_err(|error| format!("Não foi possível consultar a cota do agy: {error}"))?;
         if !output.status.success() {

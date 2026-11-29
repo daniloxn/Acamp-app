@@ -1,8 +1,8 @@
 //! Execução por solicitação para os CLIs Codex e Claude Code.
-use crate::cli::AgentKind;
+use crate::cli::{hidden_cli_command, AgentKind};
 use serde_json::Value;
 use std::io::Write;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 pub(crate) fn complete(
     executable: &str,
@@ -10,7 +10,7 @@ pub(crate) fn complete(
     options: &[String],
     transcript: &str,
 ) -> Result<String, String> {
-    let mut command = Command::new(executable);
+    let mut command = hidden_cli_command(executable);
     if kind == AgentKind::Codex {
         command.args([
             "-a",
@@ -29,7 +29,6 @@ pub(crate) fn complete(
             .args(["--tools", "", "--output-format", "text"]);
     }
     let mut child = command
-        .env_remove("NVIDIA_API_KEY")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

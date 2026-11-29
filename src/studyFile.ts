@@ -1,9 +1,71 @@
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
-/** Extrai texto identificável dos formatos aceitos, preservando referências de página/linha. */
-export type StudySource = { name: string; text: string; pages?: number; kind: 'PDF' | 'DOCX' | 'Texto' };
+/** Extrai texto identificável dos formatos aceitos, preservando referências de página/slide/linha. */
+export type StudySource = { name: string; text: string; pages?: number; kind: 'PDF' | 'DOCX' | 'PPTX' | 'Texto' };
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_TEXT = 60000;
+const MAX_SLIDES = 150;
+
+function slideNumberFromPath(path: string): number {
+  const match = path.match(/slide(\d+)\.xml$/i);
+  return match ? Number(match[1]) : 0;
+}
+
+function isInsideFallbackNode(node: Element): boolean {
+  let current = node.parentElement;
+  while (current) {
+    if (current.localName === 'Fallback') return true;
+    current = current.parentElement;
+  }
+  return false;
+}
+
+/** Extrai parágrafos de texto do XML de um slide OOXML sem duplicar conteúdo de fallback. */
+export function extractPptxSlideText(slideXml: string): string {
+  const xmlDocument = new DOMParser().parseFromString(slideXml, 'application/xml');
+  if (xmlDocument.getElementsByTagName('parsererror').length > 0) return '';
+  const paragraphs = Array.from(xmlDocument.getElementsByTagNameNS('*', 'p'));
+  const lines: string[] = [];
+  for (const paragraph of paragraphs) {
+    if (isInsideFallbackNode(paragraph)) continue;
+    const parts: string[] = [];
+    for (const element of Array.from(paragraph.getElementsByTagNameNS('*', '*'))) {
+      if (isInsideFallbackNode(element)) continue;
+      if (element.localName === 't' && element.textContent) parts.push(element.textContent);
+      else if (element.localName === 'tab') parts.push(' ');
+      else if (element.localName === 'br') parts.push('\n');
+    }
+    const line = parts.join('').replace(/[ \t]+/g, ' ').trim();
+    if (line) lines.push(line);
+  }
+  return lines.join('\n');
+}
+
+async function readPptxFile(file: File): Promise<{ text: string; slides: number }> {
+  const { default: JSZip } = await import('jszip');
+  const archive = await JSZip.loadAsync(await file.arrayBuffer());
+  const slidePaths = Object.keys(archive.files)
+    .filter(path => /^ppt\/slides\/slide\d+\.xml$/i.test(path))
+    .sort((leftPath, rightPath) => slideNumberFromPath(leftPath) - slideNumberFromPath(rightPath));
+  if (slidePaths.length === 0) {
+    throw new Error('Não encontrei slides legíveis neste arquivo PPTX.');
+  }
+  if (slidePaths.length > MAX_SLIDES) {
+    throw new Error(`A apresentação tem mais de ${MAX_SLIDES} slides. Divida o material em partes menores.`);
+  }
+
+  let text = '';
+  for (const slidePath of slidePaths) {
+    const slideXml = await archive.files[slidePath].async('text');
+    const slideText = extractPptxSlideText(slideXml);
+    if (!slideText) continue;
+    text += `[Slide ${slideNumberFromPath(slidePath)}]\n${slideText}\n\n`;
+    if (text.length > MAX_TEXT) {
+      throw new Error('O texto extraído ultrapassa 60 mil caracteres. Divida o material em partes menores.');
+    }
+  }
+  return { text, slides: slidePaths.length };
+}
 
 /** Valida tamanho e formato antes de extrair texto para os recursos de estudo. */
 export async function readStudyFile(file: File): Promise<StudySource> {
@@ -32,15 +94,20 @@ export async function readStudyFile(file: File): Promise<StudySource> {
     const { default: mammoth } = await import('mammoth/mammoth.browser');
     const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
     text = result.value.split(/\n\s*\n/).map((paragraph, index) => `[Parágrafo ${index + 1}] ${paragraph.trim()}`).join('\n\n');
+  } else if (extension === 'pptx') {
+    kind = 'PPTX';
+    const extracted = await readPptxFile(file);
+    text = extracted.text;
+    pages = extracted.slides;
   } else if (extension === 'txt' || extension === 'md') {
     kind = 'Texto';
     text = (await file.text()).split(/\r?\n/).map((line, index) => `[Linha ${index + 1}] ${line}`).join('\n');
   } else {
-    throw new Error('Formato não aceito. Use PDF, DOCX, TXT ou MD.');
+    throw new Error('Formato não aceito. Use PDF, DOCX, PPTX, TXT ou MD.');
   }
 
-  if (!text.trim() || text.replace(/\[(?:Página|Parágrafo|Linha) \d+\]/g, '').trim().length < 30) {
-    throw new Error('Não encontrei texto suficiente no arquivo. PDFs digitalizados precisam de OCR antes de gerar o guia.');
+  if (!text.trim() || text.replace(/\[(?:Página|Parágrafo|Slide|Linha) \d+\]/g, '').trim().length < 30) {
+    throw new Error('Não encontrei texto suficiente no arquivo. PDFs digitalizados ou slides apenas com imagens precisam de OCR antes de gerar o guia.');
   }
   if (text.length > MAX_TEXT) throw new Error('O texto extraído ultrapassa 60 mil caracteres. Divida o material em partes menores.');
   return { name: file.name, text, pages, kind };

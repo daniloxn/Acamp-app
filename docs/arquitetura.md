@@ -12,6 +12,7 @@
 | IA na versão inicial | `agy` ou `gemini` CLI | Responder à conversa usando o comando instalado no PC. |
 | Leitura de PDF | pdfjs-dist | Extrair texto e referências de página na interface. |
 | Leitura de DOCX | mammoth | Extrair parágrafos do documento. |
+| Leitura de PPTX | jszip + DOMParser | Descompactar slides XML da apresentação e extrair parágrafos com referência de slide. |
 | Exibição de respostas e do guia | react-markdown | Renderizar Markdown do CLI como elementos React, com HTML bruto tratado como texto. |
 | Chave do cache de guias | sha2 (SHA-256) | Identificar o mesmo nome e conteúdo de arquivo entre aberturas. |
 | Dados de cota do CLI | serde_json | Ler a resposta estruturada de `/usage` do agy. |
@@ -39,7 +40,7 @@ React (src/App.tsx + hooks e componentes do recurso)
   → demais opções: processo headless ou HTTPS, com retorno do texto final
 ```
 
-O frontend não chama o CLI diretamente. Quando o agente selecionado é `agy`, o backend inicia o processo em modo de entrada e saída JSONL e mantém o processo vivo. Cada mensagem é enviada como um evento pelo mesmo `stdin`; o processo conserva o histórico e o backend envia o histórico salvo na primeira mensagem da sessão da matéria ou quando o contexto/material muda. O Channel Tauri encaminha deltas de resposta, mudanças de etapa e operações de ferramenta à interface. O backend encerra o processo na saída do Tauri. Gemini, Codex, Claude Code e NVIDIA atendem cada mensagem com uma nova solicitação. Os detalhes exibidos dependem do que a versão instalada do CLI reporta; o ACAMP não expõe raciocínio interno que o CLI não fornece. A configuração, os assuntos e as conversas são guardados no `localStorage`; não há servidor central, banco de dados ou conta ACAMP nesta versão. A seleção do assunto é feita a cada abertura do aplicativo.
+O frontend não chama o CLI diretamente. No Windows, as execuções locais de `cli.rs`, `local_agents.rs` e `quota.rs` usam o helper `hidden_cli_command` em `src-tauri/src/cli.rs` com a flag `CREATE_NO_WINDOW` (`0x08000000`) e remoção de `NVIDIA_API_KEY`, evitando que o executável gráfico (`windows_subsystem = "windows"`) abra janelas de console/cmd durante a descoberta, sessão persistente, consultas de cota ou geração de conteúdo. Quando o agente selecionado é `agy`, o backend inicia o processo em modo de entrada e saída JSONL e mantém o processo vivo. Cada mensagem é enviada como um evento pelo mesmo `stdin`; o processo conserva o histórico e o backend envia o histórico salvo na primeira mensagem da sessão da matéria ou quando o contexto/material muda. O Channel Tauri encaminha deltas de resposta, mudanças de etapa e operações de ferramenta à interface. O backend encerra o processo na saída do Tauri. Gemini, Codex, Claude Code e NVIDIA atendem cada mensagem com uma nova solicitação. Os detalhes exibidos dependem do que a versão instalada do CLI reporta; o ACAMP não expõe raciocínio interno que o CLI não fornece. A configuração, os assuntos e as conversas são guardados no `localStorage`; não há servidor central, banco de dados ou conta ACAMP nesta versão. A seleção do assunto é feita a cada abertura do aplicativo.
 
 ### Configuração e prompts do agente (verificado em 2026-11-28)
 
