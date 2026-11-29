@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { BookOpen, BookOpenCheck, BookOpenText, Brain, ChevronDown, ClipboardList, House, Layers2, PanelLeftClose, PanelLeftOpen, Settings2 } from 'lucide-react';
 import AppDialogs from './AppDialogs';
+import UpdateNotice from './UpdateNotice';
+import WhatsNew from './WhatsNew';
 import CliQuota from './CliQuota';
 import Flashcards from './Flashcards';
 import FloatingStudyChat from './FloatingStudyChat';
@@ -342,6 +344,8 @@ export default function App() {
     {appearanceOpen && <AppearanceSettings preferences={appearance} onChange={updateAppearance}
       storageError={appearanceStorageError} onClose={() => setAppearanceOpen(false)}
       onAgent={() => { setAppearanceOpen(false); openCliSettings(); }}/>}
+    <UpdateNotice/>
+    <WhatsNew/>
     <AppDialogs
       deletingSubject={subjectManager.subjectPendingDeletion} deleting={subjectManager.isDeletingSubject}
       deleteError={subjectManager.deleteError} settingsOpen={isSettingsDialogOpen} draftConfig={draftCliConfig} agentConnectionError={agentConnectionError}

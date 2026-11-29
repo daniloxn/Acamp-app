@@ -29,6 +29,8 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 
 ## Verificações feitas
 
+- Em 29/11/2026, o ACAMP 0.1.0 foi compilado para Windows x64 a partir do Linux com `cargo-xwin` e empacotado com NSIS. O formato PE x64 do aplicativo, o formato NSIS do instalador e a cópia em Downloads foram verificados. O instalador saiu sem assinatura digital. A execução no Windows está pendente.
+
 - Corrigida a chave React duplicada entre **Estudo inteligente** e o chat flutuante: cada componente agora usa um prefixo próprio junto ao ID do assunto. A área principal passou a restringir a rolagem às telas de conteúdo, e o HTML referencia o ícone já existente como favicon. `npm run build` passou; a alternância visual no WebView2 ainda deve ser conferida no aplicativo aberto.
 
 - Após remover a aba de conversa, `npm run build` passou. Chromium confirmou ausência da aba e do botão de expandir, abertura do popup, edição do contexto, rascunho preservado entre guia e estudo inteligente e minimização/reabertura com Escape. Layout inspecionado em 1366 × 900 e 375 × 740. A chamada real ao CLI não foi repetida.
