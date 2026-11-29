@@ -3,9 +3,10 @@ use serde::Deserialize;
 
 #[derive(Deserialize)]
 pub(crate) struct StudyMaterial {
-    kind: String,
-    name: String,
-    text: String,
+    pub(crate) id: Option<String>,
+    pub(crate) kind: String,
+    pub(crate) name: String,
+    pub(crate) text: String,
 }
 
 pub(crate) fn build_material(sources: &[StudyMaterial], guide: Option<&str>) -> Option<String> {

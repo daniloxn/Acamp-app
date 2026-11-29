@@ -4,13 +4,15 @@ import './file-dropzone.css';
 type Props = {
   accept: string;
   reading: boolean;
+  disabled?: boolean;
   onAddFiles: (files: FileList | null) => void;
 };
 
 const ACCEPTED_FORMAT_LABELS = ['PDF', 'DOCX', 'PPTX', 'TXT', 'MD'];
 
 /** Área de arrastar e soltar arquivos com pasta animada para entrada de materiais. */
-export default function FileDropzone({ accept, reading, onAddFiles }: Props) {
+export default function FileDropzone({ accept, reading, disabled, onAddFiles }: Props) {
+  const locked = reading || disabled;
   const [isDragOver, setIsDragOver] = useState(false);
   const [isDropping, setIsDropping] = useState(false);
   const dragDepthRef = useRef(0);
@@ -25,7 +27,7 @@ export default function FileDropzone({ accept, reading, onAddFiles }: Props) {
   }
 
   function handleDragEnter(event: DragEvent<HTMLLabelElement>) {
-    if (reading || !hasFilePayload(event)) return;
+    if (locked || !hasFilePayload(event)) return;
     event.preventDefault();
     event.stopPropagation();
     dragDepthRef.current += 1;
@@ -33,7 +35,7 @@ export default function FileDropzone({ accept, reading, onAddFiles }: Props) {
   }
 
   function handleDragOver(event: DragEvent<HTMLLabelElement>) {
-    if (reading || !hasFilePayload(event)) return;
+    if (locked || !hasFilePayload(event)) return;
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer.dropEffect = 'copy';
@@ -53,7 +55,7 @@ export default function FileDropzone({ accept, reading, onAddFiles }: Props) {
     event.stopPropagation();
     dragDepthRef.current = 0;
     setIsDragOver(false);
-    if (reading) return;
+    if (locked) return;
     const droppedFiles = event.dataTransfer?.files;
     if (!droppedFiles?.length) return;
     setIsDropping(true);
@@ -87,7 +89,7 @@ export default function FileDropzone({ accept, reading, onAddFiles }: Props) {
         type="file"
         accept={accept}
         multiple
-        disabled={reading}
+        disabled={locked}
         onChange={event => {
           onAddFiles(event.target.files);
           event.target.value = '';

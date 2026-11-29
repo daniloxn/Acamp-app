@@ -17,11 +17,13 @@
 | Chave do cache de guias | sha2 (SHA-256) | Identificar o mesmo nome e conteúdo de arquivo entre aberturas. |
 | Dados de cota do CLI | serde_json | Ler a resposta estruturada de `/usage` do agy. |
 | Inferência NVIDIA | Reqwest bloqueante com TLS nativo | Chamar a API HTTPS no backend em uma tarefa bloqueante. |
-| Rodadas adaptativas | Rust + serde_json | Gerar e validar questões, registrar respostas e persistir histórico por assunto. |
+| Estudo inteligente | Rust + serde_json | Gerar lotes, corrigir formatos variados e persistir respostas e progressão por XP. |
 
 As versões acima representam as faixas principais declaradas em `package.json` e `src-tauri/Cargo.toml`. Os arquivos de lock registram as versões resolvidas.
 
 ## Organização do código
+
+O cadastro usa o texto do arquivo principal para gerar o título pelo agente configurado. O primeiro PDF tem prioridade. O frontend envia até 5 mil caracteres e usa um título extraído localmente quando a resposta da IA falha, é inválida ou ultrapassa 12 segundos. A abertura do guia e a preparação das questões recebem o nome salvo.
 
 O frontend mantém `src/App.tsx` como compositor de navegação e telas. `src/useStudySubjects.ts` gerencia o estado e as operações das matérias; `src/useStudyConversation.ts` gerencia o fluxo de mensagens. A lista e o formulário ficam em `src/SubjectDashboard.tsx`; a conversa visual fica em `src/StudyConversation.tsx`; exclusão e configuração aparecem em `src/AppDialogs.tsx`. A integração de conversa fica em `src/conversation.ts`, configuração local em `src/cliConfig.ts`, tipos e persistência de matérias em `src/studySubjects.ts` e leitura de arquivos em `src/studyFile.ts`. Guia, estudo inteligente e cotas mantêm componentes dedicados. O backend divide comandos em `src-tauri/src/cli.rs`, `guide.rs`, `quota.rs` e `quiz.rs`; `lib.rs` registra os módulos e inicializa o Tauri.
 
@@ -76,17 +78,17 @@ A extração ocorre na interface; o texto é passado ao backend Rust e ao agente
 ## Fluxo de estudo inteligente implementado
 
 ```text
-Salvar assunto com arquivo → tarefa em segundo plano → agente gera seis questões em JSON
-                       → Rust valida e salva rodada
-Abrir aba → carregar rodada existente → aluno escolhe opção
-                                   → Rust registra resposta e devolve feedback
-Última resposta → resultado → agente gera nova rodada
-                           → quatro questões de tópicos com erros, duas de revisão
+Salvar assunto com arquivo → preparar primeiro lote do nível Básico
+Responder → Rust corrige e salva o feedback → interface mostra opção de avançar
+Sexta resposta → decidir o nível de destino → preparar seis questões enquanto a correção fica visível
+Próxima questão → abrir lote salvo ou concluir o nível Avançado
 ```
 
-O módulo `src-tauri/src/quiz.rs` guarda as rodadas em `quizzes/<id-do-assunto>.json` na pasta de dados do aplicativo. Ao salvar um assunto com arquivo, o frontend inicia `start_quiz_round` com a opção `onlyFirst`; o backend devolve a rodada existente sem chamar a IA se alguma já tiver sido criada. A interface recebe somente a questão corrente e suas opções antes da resposta. O índice correto e as explicações são devolvidos depois que o backend grava a escolha. A chamada de geração é serializada para não criar duas rodadas simultâneas para o mesmo estado.
+`quiz.rs` guarda a sessão em `quizzes/<id-do-assunto>.json`. O histórico de rodadas é lido no formato anterior, e os lotes novos são guardados em uma coleção própria. As respostas corrigidas determinam o XP acumulado por nível e o mínimo de 12 questões. A escrita atômica conserva o cursor e o gabarito. A projeção para a interface publica o gabarito somente depois da correção, inclusive na retomada.
 
-O comando `delete_subject_data` remove o histórico de questões e, quando não é compartilhado por outro assunto, o cache do guia atual. Ele usa as travas de quiz e guia para aguardar gerações em andamento antes da limpeza. Após o comando terminar, o frontend remove o assunto e sua conversa do `localStorage`; uma falha no backend mantém o assunto na interface para permitir nova tentativa.
+`quiz/generation.rs` coordena o trabalho por assunto e compartilha o resultado entre chamadas simultâneas. A espera pelo agente ocorre fora da trava de escrita. O primeiro lote usa `start_quiz_round` com `onlyFirst`. Os seguintes usam o identificador do lote corrigido como âncora. `quiz_questions.rs` valida o JSON, aplica a pontuação estruturada e filtra diagramas. A avaliação de abertas reutiliza a rotina formativa do Teste. Os recortes vieram da renderização local com PDF.js e ficam em `quiz-figures/<id-do-assunto>/`. O catálogo associa fonte, página e contexto. O backend aceita somente seleções que correspondam a esse catálogo. Para uma adaptação, o CLI recebe o recorte em uma pasta de trabalho temporária, e o backend só importa imagens da conversa daquela execução. A nota do Estudo inteligente pertence apenas à sessão.
+
+`delete_subject_data` remove o histórico de questões e, quando o guia atual é exclusivo do assunto, apaga seu cache. O trabalho de lote pendente é invalidado antes de poder recriar o histórico. Após o comando terminar, o frontend remove o assunto e sua conversa do armazenamento local.
 
 ## Abordagem para vídeos, ainda planejada
 

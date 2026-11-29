@@ -58,4 +58,9 @@ Estado em 29/11/2026: implementado. A prioridade é melhorar a percepção de ca
 
 - Na barra lateral, um único realce desliza verticalmente entre as abas. `useSidebarIndicator.ts` acompanha a geometria da aba ativa, inclusive com a barra recolhida. A animação usa a duração da troca de conteúdo e respeita movimento reduzido. Build e teste do deslizamento em Chromium passaram.
 
-- O campo **Duração** de Estudar hoje usa o seletor compartilhado, com 5, 10 e 15 minutos. Testado por clique e teclado no tema escuro, em 1100 px e 390 px.
+- A navegação da matéria começa no **Guia de estudo**. Após remover **Estudar hoje**, a retomada antiga leva ao Guia no mesmo assunto.
+
+## Controles de questões do Estudo inteligente — implementado
+
+- A ordenação usa alça com arraste por mouse ou toque, linha de inserção e setas acessíveis. A resposta só é confirmada pela ação de envio.
+- Seleções de alternativas e termos usam fundo de alto contraste e marca de confirmação. Símbolos geométricos identificam cada associação dos dois lados. O campo aberto indica o limite de caracteres e conserva o texto quando o envio falha.

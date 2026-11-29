@@ -1,7 +1,8 @@
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { extractStudyPdfFigure, maxStudyPdfFigures, type StudyPdfFigure } from './studyPdfFigures';
 
 /** Extrai texto identificável dos formatos aceitos, preservando referências de página/slide/linha. */
-export type StudySource = { name: string; text: string; pages?: number; kind: 'PDF' | 'DOCX' | 'PPTX' | 'Texto' };
+export type StudySource = { name: string; text: string; pages?: number; figures?: StudyPdfFigure[]; kind: 'PDF' | 'DOCX' | 'PPTX' | 'Texto' };
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_TEXT = 60000;
 const MAX_SLIDES = 150;
@@ -68,26 +69,38 @@ async function readPptxFile(file: File): Promise<{ text: string; slides: number 
 }
 
 /** Valida tamanho e formato antes de extrair texto para os recursos de estudo. */
-export async function readStudyFile(file: File): Promise<StudySource> {
+export async function readStudyFile(file: File, includeFigures = false): Promise<StudySource> {
   if (file.size > MAX_BYTES) throw new Error('O arquivo ultrapassa 15 MB. Escolha um arquivo menor.');
   const extension = file.name.split('.').pop()?.toLowerCase();
   let text = '';
   let pages: number | undefined;
+  const figures: StudyPdfFigure[] = [];
   let kind: StudySource['kind'];
 
   if (extension === 'pdf') {
     kind = 'PDF';
     const pdfjs = await import('pdfjs-dist');
     pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-    const document = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-    pages = document.numPages;
-    if (pages > 80) throw new Error('O PDF tem mais de 80 páginas. Divida o material em partes menores.');
-    for (let pageNumber = 1; pageNumber <= pages; pageNumber++) {
-      const page = await document.getPage(pageNumber);
-      const content = await page.getTextContent();
-      const lines = content.items.map(item => 'str' in item ? item.str : '').filter(Boolean);
-      text += `[Página ${pageNumber}]\n${lines.join(' ')}\n\n`;
-      if (text.length > MAX_TEXT) throw new Error('O texto extraído ultrapassa 60 mil caracteres. Divida o material em partes menores.');
+    const loading = pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false });
+    try {
+      const pdf = await loading.promise;
+      pages = pdf.numPages;
+      if (pages > 80) throw new Error('O PDF tem mais de 80 páginas. Divida o material em partes menores.');
+      for (let pageNumber = 1; pageNumber <= pages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        const lines = content.items.map(item => 'str' in item ? item.str : '').filter(Boolean);
+        text += `[Página ${pageNumber}]\n${lines.join(' ')}\n\n`;
+        if (text.length > MAX_TEXT) throw new Error('O texto extraído ultrapassa 60 mil caracteres. Divida o material em partes menores.');
+        if (includeFigures && figures.length < maxStudyPdfFigures) {
+          // Falhas de renderização de uma figura não impedem a leitura do texto da página.
+          const figure = await extractStudyPdfFigure(page, pdfjs.OPS).catch(() => undefined);
+          if (figure) figures.push(figure);
+        }
+        page.cleanup();
+      }
+    } finally {
+      await loading.destroy();
     }
   } else if (extension === 'docx') {
     kind = 'DOCX';
@@ -110,5 +123,5 @@ export async function readStudyFile(file: File): Promise<StudySource> {
     throw new Error('Não encontrei texto suficiente no arquivo. PDFs digitalizados ou slides apenas com imagens precisam de OCR antes de gerar o guia.');
   }
   if (text.length > MAX_TEXT) throw new Error('O texto extraído ultrapassa 60 mil caracteres. Divida o material em partes menores.');
-  return { name: file.name, text, pages, kind };
+  return { name: file.name, text, pages, kind, figures };
 }

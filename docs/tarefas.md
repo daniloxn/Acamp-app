@@ -25,10 +25,11 @@
 - [ ] Permitir refinar o guia com instruções do aluno.
 - [ ] Verificar automaticamente as referências apresentadas no guia.
 - [ ] Gerar um guia unificado a partir de múltiplos arquivos do assunto.
-- [x] Criar rodadas adaptativas de múltipla escolha, feedback de erro e registro de respostas no backend.
+- [x] Criar níveis por XP, lotes adaptativos de seis, seis formatos de questão, diagramas locais e persistência da correção.
 - [ ] Verificar automaticamente se enunciados, alternativas e referências das questões são sustentados pelo material.
 - [ ] Buscar trechos relevantes em materiais longos para gerar questões de todo o conteúdo.
-- [ ] Mostrar evolução por tópico e reduzir repetição semântica entre rodadas.
+- [x] Usar recortes dos PDFs diretamente nas questões e gerar adaptações a partir deles pelo Antigravity.
+- [ ] Mostrar evolução por tópico e reduzir repetição semântica entre lotes.
 
 ## Acompanhamento do aluno
 
@@ -44,8 +45,8 @@
 
 ## Experiência de estudo
 
-- [x] Oferecer **Estudar hoje** dentro de cada assunto com sua própria fila. Retomar a última aba pelo botão **Continuar** no Início.
-- [x] Acrescentar sessões rápidas de 5, 10 ou 15 minutos em **Estudar hoje**.
+- [x] Retomar a última aba pelo botão **Continuar** no Início.
+- [x] Retirar a aba **Estudar hoje** e encaminhar a retomada antiga ao Guia de estudo.
 - [x] Criar flashcards a partir de questões de marcar erradas no Teste.
 - A partir de uma seção do guia, abrir o chat com o trecho selecionado ou iniciar uma prática sobre aquele tema.
 - [x] Abrir a seção correspondente do guia ao revisar um erro da prova quando houver correspondência confiável.

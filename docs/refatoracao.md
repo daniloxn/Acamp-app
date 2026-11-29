@@ -24,7 +24,7 @@
 - `src/studySubjects.ts` concentra tipos e persistência local das matérias.
 - `src/studyFile.ts` concentra a extração de texto dos arquivos.
 - `src/StudyGuide.tsx`, `src/SmartStudy.tsx` e `src/CliQuota.tsx` concentram suas respectivas telas e comportamentos.
-- `src-tauri/src/quiz.rs` concentra persistência, validação e operações do estudo inteligente.
+- `src-tauri/src/quiz.rs` mantém a sessão e o histórico. A geração fica em `quiz/generation.rs`, e os contratos e a correção por formato em `quiz_questions.rs`.
 - `src-tauri/src/cli.rs` concentra descoberta do executável, montagem de contexto e execução do `agy`/`gemini`.
 - `src-tauri/src/guide.rs` concentra geração, segmentação e cache dos guias.
 - `src-tauri/src/quota.rs` concentra consulta e conversão das cotas do CLI.

@@ -12,8 +12,10 @@ Este arquivo registra escolhas e seus motivos para evitar repetir soluções que
 - **Arquivo no assunto, não no guia:** o material é cadastrado uma vez no assunto. O guia usa esse arquivo automaticamente e fica salvo no assunto.
 - **Guia concluído é reutilizado:** o backend guarda o resultado por hash de nome e conteúdo do arquivo; reabrir o assunto não chama a IA de novo. A regeneração livre foi retirada para evitar custo e alterações involuntárias.
 - **Mostrar cota apenas quando houver dados reais:** o indicador usa `/usage` do agy. Para Gemini CLI, informa a indisponibilidade de consulta automática em vez de apresentar uma estimativa como saldo da conta.
-- **Correção e histórico do estudo no backend:** a interface não recebe o gabarito antes da resposta. Os erros registrados orientam as quatro primeiras questões da rodada seguinte.
-- **Primeira rodada antecipada:** a geração começa ao salvar o conteúdo do assunto e não ao abrir o teste. O backend não repete a preparação se já houver uma rodada, evitando custo desnecessário.
+- **Correção e histórico no backend:** o gabarito aparece após a resposta salva, e o desempenho no último lote orienta os tópicos de reforço. A quota anterior de quatro questões obrigatórias sobre erros foi substituída por orientação que preserva variedade.
+- **Níveis e lotes separados:** o XP determina a progressão. A geração ocorre sempre em lotes de seis, com o primeiro antecipado ao salvar os materiais.
+- **Figuras do PDF:** a seleção usa o catálogo de recortes e o texto da página. O `agy` recebe a figura escolhida se houver pedido de adaptação. O original serve de referência ao aluno e continua disponível em caso de falha.
+- **Diagramas locais:** o agente produz um esquema estruturado. A interface desenha os elementos com a paleta do ACAMP e mantém o enunciado textual equivalente.
 - **Exclusão explícita do assunto:** a lista exige confirmação antes de apagar os dados locais da matéria. O cache de guia permanece quando outro assunto usa o mesmo arquivo e conteúdo.
 - **Markdown na apresentação da conversa:** a resposta original continua disponível para histórico e contexto. Links ficam copiáveis sem abrir páginas e imagens são representadas pelo texto alternativo, mantendo a conversa livre de navegação e requisições disparadas pela IA.
 
@@ -36,7 +38,9 @@ O seletor NVIDIA usa a lista dinâmica de `GET /v1/models`. Usar somente o catá
 
 O teste do botão passou a priorizar Mistral depois que o catálogo retornou Gemma, mas a rota de chat desse modelo respondeu HTTP 404 com a credencial configurada. A presença no catálogo não garante inferência disponível. O teste tenta a próxima opção quando recebe HTTP 404 ou 410.
 
-- **Sessões rápidas locais:** usam cartões disponíveis e erros objetivos dos testes concluídos atuais. A fila em curso é temporária e as atividades concluídas já ficam registradas.
-- **Progresso por tema:** a síntese preserva contagens de provas anteriores, registra a prática da sessão rápida e usa os cartões atuais. A primeira versão mantém o histórico separado das rodadas do Estudo inteligente.
+- **Estudar hoje:** a aba e suas sessões rápidas foram removidas após avaliação de utilidade. Os registros concluídos permanecem nos dados locais. O Guia de estudo passa a ser o destino de retomada da antiga aba.
+- **Progresso por tema:** a síntese preserva contagens de provas anteriores e registros da prática já feita. A primeira versão mantém o histórico separado das rodadas do Estudo inteligente.
 
-- **Início focado nos assuntos:** a fila e a sessão de Estudar hoje foram movidas para a matéria aberta. O painel de progresso saiu do Início para futura reformulação, com os registros preservados.
+- **Início focado nos assuntos:** a navegação começa na lista de assuntos, e a ação **Continuar** retoma a aba salva.
+
+- **Novo assunto pelo anexo:** substituída a entrada manual de nome, objetivo e autoavaliação no cadastro. O título é derivado do material, e o contexto começa em Iniciante enquanto a dificuldade da prática progride pelo XP. A edição conserva os campos já cadastrados.

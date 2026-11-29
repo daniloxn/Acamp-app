@@ -4,7 +4,7 @@ import { applyAppearance, loadAppearance, saveAppearance, type Appearance } from
 import { agentRequest } from './localAgentOptions';
 import { useEffect, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { BookOpen, BookOpenCheck, BookOpenText, Brain, CalendarDays, ChevronDown, ClipboardList, House, Layers2, PanelLeftClose, PanelLeftOpen, Settings2 } from 'lucide-react';
+import { BookOpen, BookOpenCheck, BookOpenText, Brain, ChevronDown, ClipboardList, House, Layers2, PanelLeftClose, PanelLeftOpen, Settings2 } from 'lucide-react';
 import AppDialogs from './AppDialogs';
 import CliQuota from './CliQuota';
 import Flashcards from './Flashcards';
@@ -17,7 +17,6 @@ import StudyGuide from './StudyGuide';
 import type { GuideSection } from './guideSections';
 import StudyTest from './StudyTest';
 import SubjectDashboard from './SubjectDashboard';
-import StudyToday from './StudyToday';
 import TopicStudy from './TopicStudy';
 import { loadStudyDestination, saveStudyDestination, studyTabTitles, type StudyTab } from './studyNavigation';
 import type { StudySubject } from './studySubjects';
@@ -27,7 +26,6 @@ import { useStudySubjects } from './useStudySubjects';
 // Detecta a ponte nativa uma vez para configurar os recursos dependentes do Tauri.
 const isTauriRuntime = '__TAURI_INTERNALS__' in window;
 const studyTabs = [
-  { id: 'today', icon: CalendarDays },
   { id: 'guide', icon: BookOpenText },
   { id: 'topics', icon: BookOpenCheck },
   { id: 'smart', icon: Brain },
@@ -187,8 +185,8 @@ export default function App() {
     conversation.setDraftMessage('');
   }
 
-  function submitSubjectDraft() {
-    const createdSubject = subjectManager.saveSubjectDraft();
+  async function submitSubjectDraft() {
+    const createdSubject = await subjectManager.saveSubjectDraft();
     if (createdSubject) {
       openSubject(createdSubject);
     }
@@ -288,6 +286,7 @@ export default function App() {
         sourceError={subjectManager.materialError}
         storageError={subjectManager.storageError}
         readingFile={subjectManager.isReadingFiles}
+        savingSubject={subjectManager.isSavingSubject}
         preparingQuiz={subjectManager.quizPreparation}
         onOpenForm={() => { subjectManager.resetSubjectDraft(); subjectManager.setIsSubjectFormOpen(true); }}
         onSubmit={submitSubjectDraft}
@@ -304,12 +303,6 @@ export default function App() {
         lastStudyDestination={lastStudyDestination}
         onContinue={openSubject}
       />}
-      <div className="guide-tab-shell study-tab-enter" hidden={!activeSubject || activeTab !== 'today'}>{activeSubject && <StudyToday
-        key={`today-${activeSubject.id}`} subject={activeSubject}
-        onOpenFlashcards={() => selectStudyTab(activeSubject.id, 'flashcards')}
-        onRate={subjectManager.rateSubjectFlashcard}
-        onAnswer={(item, correct) => subjectManager.recordSessionAnswer(item.subjectId, item.topic, correct, item.deadline, item.index)}
-      />}</div>
       <div className="guide-tab-shell study-tab-enter" hidden={!activeSubject || activeTab !== 'topics'}>{activeSubject && <TopicStudy
         key={`topics-${activeSubject.id}`} subject={activeSubject} config={cliConfig} isTauri={isTauriRuntime}
         onSave={study => subjectManager.saveTopicStudy(activeSubject.id, study)}
@@ -323,6 +316,7 @@ export default function App() {
       />}</div>
       {activeSubject && activeTab === 'smart' && <SmartStudy
         key={`smart-${activeSubject.id}`} subject={activeSubject} config={cliConfig} isTauri={isTauriRuntime}
+        initialPreparation={subjectManager.quizPreparation[activeSubject.id]}
         onMaterials={() => beginSubjectEdit(activeSubject)} onActivity={refreshQuota}
       />}
       <div className="flashcards-tab-shell study-tab-enter" hidden={!activeSubject || activeTab !== 'flashcards'}>{activeSubject && <Flashcards

@@ -19,4 +19,4 @@
 
 - O total de questões pode variar de 1 a 20. A duração pode variar de 1 a 180 minutos.
 - A dificuldade orienta o agente na geração. A interface de prova exibe o gabarito somente na revisão, e as informações ficam armazenadas localmente para uso offline depois da geração.
-- O Teste funciona separado das rodadas adaptativas, com uma tentativa recente por assunto. Seu resultado não altera o histórico do Estudo inteligente.
+- O Teste mantém uma tentativa recente por assunto e funciona separado dos níveis por XP. Seu resultado não altera o histórico do Estudo inteligente.

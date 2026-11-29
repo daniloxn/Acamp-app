@@ -6,11 +6,11 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 
 - Ao abrir o aplicativo, o aluno vê seus assuntos antes de entrar no chat.
 - O formulário de cadastro fica oculto na tela inicial e aparece ao clicar em **Novo assunto**. A edição abre o mesmo formulário pelo botão **Materiais**; ambas as ações podem ser canceladas sem salvar.
-- Pode criar um assunto com nome, objetivo opcional e nível declarado (iniciante, intermediário ou avançado).
+- O cadastro começa por um arquivo com texto. Ao criar o assunto, o título é gerado a partir do conteúdo do arquivo principal. O contexto inicial é Iniciante, com objetivo em branco. A edição de assuntos existentes permite ajustar esses campos.
 - Cada assunto guarda a etapa atual e o histórico de conversa separadamente no `localStorage` do computador. A lista ordena os assuntos pela atividade mais recente.
 - A lista oferece **Apagar** em cada assunto. Uma confirmação identifica a matéria e avisa que conversa, materiais, guia e histórico de questões serão removidos. Cancelar preserva todos os dados.
 - O aluno pode editar a etapa e o nível na tela de conversa. O chat recebe assunto, objetivo, etapa, nível e histórico como contexto.
-- No cadastro ou na edição do assunto, pode anexar arquivos PDF, DOCX, PPTX, TXT e MD (por seleção ou arrastando e soltando na área animada do formulário) e registrar links HTTP/HTTPS. Um assunto novo exige ao menos um material. Os arquivos são extraídos localmente e os trechos de texto entram no contexto do chat. O aluno pode remover materiais na edição.
+- No cadastro ou na edição do assunto, pode anexar arquivos PDF, DOCX, PPTX, TXT e MD (por seleção ou arrastando e soltando na área animada do formulário) e registrar links HTTP/HTTPS. Um assunto novo exige ao menos um arquivo com texto. O campo de links complementares aparece após o primeiro anexo. Os arquivos são extraídos localmente e os trechos de texto entram no contexto do chat. O aluno pode remover materiais na edição.
 - Links ficam associados ao assunto como referências, sem extração automática. O prompt proíbe a IA de afirmar que leu o conteúdo do link sem acesso comprovado.
 - **Limite do contexto:** cada chamada do chat recebe até 10 mil caracteres dos arquivos, com até 4 mil por arquivo, além dos links. Materiais maiores continuam salvos, mas o chat ainda não faz busca inteligente em todo o conteúdo.
 - **Limites atuais:** nível e etapa são informados pelo aluno, sem avaliação automática; armazenamento local ao mesmo perfil do aplicativo, sem sincronização entre computadores. A interface avisa quando o armazenamento local falha.
@@ -56,13 +56,12 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 - O resultado é salvo no assunto e no cache em disco. Ao voltar para a aba, o guia existente é mostrado sem nova chamada à IA. Guias no formato anterior podem ser atualizados pelo aluno. Se a geração falhar, a nova tentativa depende de ação do aluno. Se o arquivo usado for removido, um novo guia pode ser gerado para o próximo arquivo selecionado pela regra acima.
 - **Limites atuais:** até 15 MB, 80 páginas de PDF, 150 slides de PPTX e 60 mil caracteres extraídos; PDFs digitalizados ou slides apenas com imagens precisam de OCR; apenas um arquivo do assunto alimenta cada guia. Veja [detalhes](guia-de-estudo.md).
 
-## Estudo inteligente — implementado em versão inicial
+## Estudo inteligente — implementado
 
-- Cada assunto com arquivo oferece rodadas de seis questões de múltipla escolha, com quatro alternativas. A primeira rodada começa a ser preparada ao salvar o assunto com arquivo, sem esperar o aluno abrir a aba ou clicar para iniciar.
-- A lista de assuntos informa o estado temporário da preparação. O backend reutiliza uma primeira rodada já existente quando o assunto é editado.
-- O backend registra respostas e acertos, preserva a questão atual e devolve uma explicação específica da opção incorreta e da correta após cada resposta.
-- Ao concluir uma rodada, o aplicativo mostra que a IA está gerando novas perguntas. Quando houve erros, quatro das seis questões seguintes são exigidas sobre os tópicos em que o aluno errou; duas revisam outros conceitos.
-- Os dados são guardados em arquivos locais do backend, separados por assunto. Veja [detalhes e limites](estudo-inteligente.md).
+- Três níveis com dificuldade progressiva e meta de 90 XP em no mínimo 12 questões. O XP é acumulado no nível, com lotes extras de seis quando necessário.
+- A primeira preparação começa ao salvar material. A sexta resposta de cada lote dispara a preparação do próximo em segundo plano. O aluno pode ler a última correção enquanto aguarda e refazer a geração se falhar.
+- Uma alternativa, múltiplas alternativas, verdadeiro ou falso, associação, ordenação e resposta aberta. Diagramas estruturados podem ilustrar o enunciado. Figuras de PDFs também podem acompanhar a questão, com adaptação opcional gerada pelo Antigravity.
+- O histórico e as devolutivas ficam salvos por assunto no backend. Veja [regras e limites](estudo-inteligente.md).
 
 ## Entrada de vídeo do YouTube — planejado
 
@@ -88,7 +87,7 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 ## Materiais de estudo — planejado
 
 - **Extração de assuntos:** identificar temas e conceitos a partir da transcrição, com referência aos trechos do vídeo.
-- **Quiz:** a primeira versão de perguntas adaptativas já está implementada em **Estudo inteligente**; formatos adicionais de quiz ainda podem ser definidos.
+- **Quiz:** prática por níveis de XP e formatos variados implementada em **Estudo inteligente**.
 - **Testes e provas:** conjuntos de questões para avaliar o aprendizado; formato, correção e pontuação ainda serão definidos.
 - **Planos de estudo:** sequência de tópicos e atividades; critérios de duração e acompanhamento ainda serão definidos.
 - **Chat sobre o conteúdo:** permitir dúvidas ancoradas no material processado. A conversa genérica já existe, mas ainda não usa uma fonte de vídeo.

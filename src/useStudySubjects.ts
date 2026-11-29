@@ -1,19 +1,21 @@
 import { agentRequest } from './localAgentOptions';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { hasReviewFlashcard, scheduleFlashcard, type Flashcard, type FlashcardContent, type FlashcardRating } from './flashcardSchedule';
-import { loadSubjects, saveSubjects, selectSubjectFlashcardDeck, type Message, type StudySubject, type SubjectSource } from './studySubjects';
+import { loadSubjects, saveSubjects, selectGuideSource, selectSubjectFlashcardDeck, type Message, type StudySubject, type SubjectSource } from './studySubjects';
 import { readStudyFile } from './studyFile';
+import { deriveSubjectName } from './studySubjectName';
+import type { StudyPdfFigure } from './studyPdfFigures';
 import type { StudyCliConfig } from './conversation';
 
-import { emptyTopic, mergeTopicProgress, subjectGuideSections, summarizeTest } from './studyProgressModel';
+import { mergeTopicProgress, subjectGuideSections, summarizeTest } from './studyProgressModel';
 import { isTestFinished, type OpenFeedback, type TestAttempt } from './studyTestModel';
 
 import { topicKey, type TopicStudy } from './topicStudyModel';
 
 const isTauriRuntime = '__TAURI_INTERNALS__' in window;
 
-/** Gerencia matérias, materiais locais, persistência e rodadas iniciais de quiz. */
+/** Gerencia matérias, materiais locais, persistência e lote inicial do Estudo Inteligente. */
 export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => void) {
   const [subjects, setSubjects] = useState<StudySubject[]>(loadSubjects);
   const [editingSubjectId, setEditingSubjectId] = useState<string | null>(null);
@@ -24,11 +26,16 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
   const [materialLinkDraft, setMaterialLinkDraft] = useState('');
   const [materialError, setMaterialError] = useState('');
   const [isReadingFiles, setIsReadingFiles] = useState(false);
+  const [isSavingSubject, setIsSavingSubject] = useState(false);
   const [isSubjectFormOpen, setIsSubjectFormOpen] = useState(false);
   const [storageError, setStorageError] = useState('');
   const [subjectPendingDeletion, setSubjectPendingDeletion] = useState<StudySubject | null>(null);
   const [isDeletingSubject, setIsDeletingSubject] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const draftFigures = useRef(new Map<string, StudyPdfFigure[]>());
+  const newDraftSubjectId = useRef<string | null>(null);
+  const savingSubject = useRef(false);
+  const draftRevision = useRef(0);
   const [quizPreparation, setQuizPreparation] = useState<Record<string, 'preparing' | 'ready' | 'error'>>({});
 
   useEffect(() => {
@@ -96,20 +103,6 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
     }));
   }
 
-  function recordSessionAnswer(subjectId: string, topic: string, correct: boolean, deadline: number, index: number) {
-    const entry = { ...emptyTopic(topic), correct: Number(correct), needsReview: Number(!correct) };
-    setSubjects(current => current.map(subject => {
-      if (subject.id !== subjectId || subject.testAttempt?.deadline !== deadline) return subject;
-      const testAttempt = subject.testAttempt;
-      if (correct && testAttempt.resolvedErrors?.includes(index)) return subject;
-      return {
-        ...subject,
-        topicHistory: mergeTopicProgress(subject.topicHistory ?? [], [entry]),
-        testAttempt: correct ? { ...testAttempt, resolvedErrors: [...(testAttempt.resolvedErrors ?? []), index] } : testAttempt,
-      };
-    }));
-  }
-
   /** Salva cada seção e suas tentativas sem alterar o histórico dos demais temas. */
   function saveTopicStudy(subjectId: string, study: TopicStudy) {
     const key = topicKey(study.topic);
@@ -129,6 +122,9 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
   }
 
   function resetSubjectDraft() {
+    draftRevision.current += 1;
+    draftFigures.current.clear();
+    newDraftSubjectId.current = null;
     setSubjectNameDraft('');
     setSubjectGoalDraft('');
     setSubjectLevelDraft('Iniciante');
@@ -139,7 +135,7 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
     setIsSubjectFormOpen(false);
   }
 
-  async function prepareFirstQuizRound(studySubject: StudySubject) {
+  async function prepareFirstStudyBatch(studySubject: StudySubject) {
     if (!isTauriRuntime || !studySubject.sources.some(source => source.kind === 'file')) return;
     setQuizPreparation(previousStates => ({ ...previousStates, [studySubject.id]: 'preparing' }));
     try {
@@ -150,6 +146,7 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
         sources: studySubject.sources,
         ...agentRequest(cliConfig),
         onlyFirst: true,
+        afterBatchId: null,
       });
       setQuizPreparation(previousStates => ({ ...previousStates, [studySubject.id]: 'ready' }));
     } catch {
@@ -159,42 +156,72 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
     }
   }
 
-  function saveSubjectDraft() {
-    const normalizedSubjectName = subjectNameDraft.trim();
-    if (!normalizedSubjectName) return;
-    if (!editingSubjectId && sourceDrafts.length === 0) {
-      setMaterialError('Adicione pelo menos um arquivo ou link para orientar o estudo.');
+  async function saveSubjectDraft() {
+    if (isReadingFiles || savingSubject.current) return;
+    const editedSubject = subjects.find(subject => subject.id === editingSubjectId);
+    if (editingSubjectId && !editedSubject) return;
+    const mainSource = selectGuideSource(sourceDrafts);
+    if (!editedSubject && !mainSource?.text.trim()) {
+      setMaterialError('Anexe um arquivo com texto para criar o assunto.');
       return;
     }
+    if (editedSubject && !subjectNameDraft.trim()) return;
 
-    if (editingSubjectId) {
-      const previousSubject = subjects.find(studySubject => studySubject.id === editingSubjectId);
-      const updatedDetails = {
-        name: normalizedSubjectName,
-        goal: subjectGoalDraft.trim(),
-        level: subjectLevelDraft,
+    const revision = draftRevision.current;
+    const subjectId = editedSubject?.id ?? (newDraftSubjectId.current ??= crypto.randomUUID());
+    const figureSources = sourceDrafts.flatMap(source => {
+      const figures = draftFigures.current.get(source.id);
+      return figures?.length ? [{ sourceId: source.id, figures }] : [];
+    });
+    savingSubject.current = true;
+    setIsSavingSubject(true);
+    setMaterialError('');
+    try {
+      if (editedSubject) {
+        await saveAttachedFigures(subjectId, figureSources);
+        if (revision !== draftRevision.current) return;
+        const updatedDetails = {
+          name: subjectNameDraft.trim(),
+          goal: subjectGoalDraft.trim(),
+          level: subjectLevelDraft,
+          sources: sourceDrafts,
+        };
+        updateSubject(subjectId, updatedDetails);
+        void prepareFirstStudyBatch({ ...editedSubject, ...updatedDetails });
+        resetSubjectDraft();
+        return;
+      }
+
+      if (!mainSource) return;
+      const name = await deriveSubjectName(mainSource, cliConfig, isTauriRuntime);
+      if (revision !== draftRevision.current) return;
+      await saveAttachedFigures(subjectId, figureSources);
+      if (revision !== draftRevision.current) return;
+      const newStudySubject: StudySubject = {
+        id: subjectId,
+        name,
+        goal: '',
+        stage: 'Explorando o assunto',
+        level: 'Iniciante',
+        messages: [],
         sources: sourceDrafts,
+        updatedAt: Date.now(),
       };
-      updateSubject(editingSubjectId, updatedDetails);
-      if (previousSubject) void prepareFirstQuizRound({ ...previousSubject, ...updatedDetails });
+      setSubjects(currentSubjects => [newStudySubject, ...currentSubjects]);
+      void prepareFirstStudyBatch(newStudySubject);
       resetSubjectDraft();
-      return;
+      return newStudySubject;
+    } catch (error) {
+      if (revision === draftRevision.current) setMaterialError(String(error));
+    } finally {
+      savingSubject.current = false;
+      setIsSavingSubject(false);
     }
+  }
 
-    const newStudySubject: StudySubject = {
-      id: crypto.randomUUID(),
-      name: normalizedSubjectName,
-      goal: subjectGoalDraft.trim(),
-      stage: 'Explorando o assunto',
-      level: subjectLevelDraft,
-      messages: [],
-      sources: sourceDrafts,
-      updatedAt: Date.now(),
-    };
-    setSubjects(currentSubjects => [newStudySubject, ...currentSubjects]);
-    void prepareFirstQuizRound(newStudySubject);
-    resetSubjectDraft();
-    return newStudySubject;
+  async function saveAttachedFigures(subjectId: string, sources: { sourceId: string; figures: StudyPdfFigure[] }[]) {
+    if (!isTauriRuntime) return;
+    for (const source of sources) await invoke('store_pdf_figures', { subjectId, source });
   }
 
   function editSubjectMaterials(studySubject: StudySubject) {
@@ -208,6 +235,7 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
   }
 
   function addMaterialLink() {
+    if (isReadingFiles || savingSubject.current) return;
     try {
       const validatedUrl = new URL(materialLinkDraft.trim());
       if (!['http:', 'https:'].includes(validatedUrl.protocol)) throw new Error();
@@ -226,18 +254,26 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
   }
 
   async function addMaterialFiles(selectedFiles: FileList | null) {
-    if (!selectedFiles?.length) return;
+    if (!selectedFiles?.length || savingSubject.current) return;
+    const revision = draftRevision.current;
     setIsReadingFiles(true);
     setMaterialError('');
     try {
       const extractedSources: SubjectSource[] = [];
       for (const selectedFile of Array.from(selectedFiles)) {
-        const extractedFile = await readStudyFile(selectedFile);
-        extractedSources.push({ id: crypto.randomUUID(), kind: 'file', name: extractedFile.name, text: extractedFile.text });
+        const extractedFile = await readStudyFile(selectedFile, isTauriRuntime);
+        if (revision !== draftRevision.current) return;
+        // Reanexar o mesmo PDF disponibiliza as figuras sob o identificador já usado pelas referências.
+        const existingPdf = extractedFile.kind === 'PDF' && [...sourceDrafts, ...extractedSources].find(
+          source => source.kind === 'file' && source.name === extractedFile.name && source.text === extractedFile.text,
+        );
+        const sourceId = existingPdf ? existingPdf.id : crypto.randomUUID();
+        if (extractedFile.figures?.length) draftFigures.current.set(sourceId, extractedFile.figures);
+        if (!existingPdf) extractedSources.push({ id: sourceId, kind: 'file', name: extractedFile.name, text: extractedFile.text });
       }
       setSourceDrafts(currentSources => [...currentSources, ...extractedSources]);
     } catch (error) {
-      setMaterialError(String(error));
+      if (revision === draftRevision.current) setMaterialError(String(error));
     } finally {
       setIsReadingFiles(false);
     }
@@ -275,10 +311,10 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
   }
 
   return {
-    subjects, setSubjects, updateSubject, appendSubjectMessage, addTestReviewCard, rateSubjectFlashcard, saveTestAttempt, saveOpenFeedback, recordSessionAnswer, saveTopicStudy,
+    subjects, setSubjects, updateSubject, appendSubjectMessage, addTestReviewCard, rateSubjectFlashcard, saveTestAttempt, saveOpenFeedback, saveTopicStudy,
     editingSubjectId, subjectNameDraft, setSubjectNameDraft, subjectGoalDraft, setSubjectGoalDraft,
     subjectLevelDraft, setSubjectLevelDraft, sourceDrafts, setSourceDrafts, materialLinkDraft, setMaterialLinkDraft,
-    materialError, storageError, isReadingFiles, isSubjectFormOpen, setIsSubjectFormOpen, quizPreparation,
+    materialError, storageError, isReadingFiles, isSavingSubject, isSubjectFormOpen, setIsSubjectFormOpen, quizPreparation,
     subjectPendingDeletion, setSubjectPendingDeletion, isDeletingSubject, deleteError, setDeleteError,
     resetSubjectDraft, saveSubjectDraft, editSubjectMaterials, addMaterialLink, addMaterialFiles, deleteSelectedSubject,
   };

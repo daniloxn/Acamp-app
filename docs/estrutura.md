@@ -10,6 +10,7 @@ Mantenha este mapa atualizado sempre que uma pasta for criada, removida ou mudar
 | `src/` | Interface React/TypeScript com componentes por recurso, serviços de conversa/configuração, persistência de matérias, extração de arquivos e estilos. | Mantida manualmente |
 | `src-tauri/` | Projeto Tauri/Rust, configuração, recursos e permissões. | Mantida manualmente |
 | `src-tauri/src/` | Composição dos comandos e módulos Rust separados para CLI, guias, flashcards, cotas e estudo inteligente. | Mantida manualmente |
+| `src-tauri/src/quiz/` | Geração de lotes, armazenamento de figuras, adaptação via Antigravity e testes da sessão. | Mantida manualmente |
 | `src-tauri/capabilities/` | Permissões da janela Tauri. | Mantida manualmente |
 | `src-tauri/icons/` | Ícones do aplicativo. | Mantida manualmente |
 | `src-tauri/gen/` | Schemas gerados pelo Tauri. | Gerada |
@@ -31,7 +32,7 @@ Na raiz ficam `AGENTS.md` (instrução de documentação), `README.md` (como exe
 | `temas.md` | Seções temáticas, verificação da aprendizagem e notas. |
 | `teste.md` | Configuração da prova, prazo e correção. |
 | `flashcards.md` | Geração de cartões e intervalos de revisão. |
-| `estudo-inteligente.md` | Rodadas adaptativas, feedback, armazenamento e limites. |
+| `estudo-inteligente.md` | Níveis por XP, lotes, formatos, feedback e armazenamento. |
 | `limites-cli.md` | Consulta de cotas do agy e limites do Gemini CLI. |
 | `aplicativo.md` | O que já existe e o que foi verificado. |
 | `arquitetura.md` | Frameworks, fluxo técnico e abordagem. |
@@ -50,10 +51,8 @@ Os projetos externos consultados estão em `C:\Users\danil\Documents\Acamp` e `C
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `src/App.tsx` | Compor navegação, hooks e telas. |
-| `src/StudySession.tsx` e `src/studySessionModel.ts` | Execução da sessão rápida, cronômetro e seleção de atividades. |
 | `src/studyProgressModel.ts` | Consolidação dos resultados por assunto e tema. |
 | `src/OpenAnswerFeedback.tsx` | Solicitação e exibição da devolutiva de respostas abertas. |
-| `src/StudyToday.tsx` e `src/study-today.css` | Fila de cartões e entrada da sessão rápida dentro do assunto. |
 | `src/studyNavigation.ts` | Abas e persistência do último destino de estudo. |
 | `src/SubjectDashboard.tsx` | Lista e formulário de matérias. |
 | `src/FileDropzone.tsx` e `src/file-dropzone.css` | Área de arrastar e soltar arquivos com animações de hover, entrada na pasta e envio. |
@@ -75,7 +74,10 @@ Os projetos externos consultados estão em `C:\Users\danil\Documents\Acamp` e `C
 | `src/TestResult.tsx` | Pontuação, gabarito visual e justificativas de cada questão. |
 | `src/TestSetup.tsx` | Controles e resumo da configuração da prova. |
 | `src/studyTestModel.ts` | Tipos, prazo e contagem de respostas da prova. |
-| `src/SmartStudy.tsx` | Interface das rodadas adaptativas. |
+| `src/SmartStudy.tsx` e `src/smartStudyModel.ts` | Sessão de estudo, progresso e contrato Tauri. |
+| `src/SmartStudyQuestion.tsx` | Controles e revisão por formato e diagramas locais. |
+| `src/SmartStudyOrderInput.tsx` | Ordenação por arraste, toque e setas com indicação de inserção. |
+| `src/SmartStudySourceImage.tsx` e `src/studyPdfFigures.ts` | Exibição de figuras na questão e extração dos recortes do PDF. |
 | `src/CliQuota.tsx` | Indicador de cotas. |
 | `src/useStudySubjects.ts` | Estado e operações das matérias e materiais. |
 | `src/useStudyConversation.ts` | Estado e envio da conversa. |
@@ -84,6 +86,7 @@ Os projetos externos consultados estão em `C:\Users\danil\Documents\Acamp` e `C
 | `src/cliConfig.ts` | Persistência da configuração do CLI. |
 | `src/studySubjects.ts` | Tipos e persistência local das matérias. |
 | `src/studyFile.ts` | Extração de texto dos arquivos. |
+| `src/studySubjectName.ts` | Título de novo assunto a partir do texto do anexo, com alternativa local. |
 | `src-tauri/src/lib.rs` | Inicialização e registro dos comandos Tauri. |
 | `src-tauri/src/cli.rs` | Descoberta, sessão persistente e roteamento por agente. |
 | `src-tauri/src/local_agents.rs` | Execuções headless do Claude Code e Codex. |
@@ -96,4 +99,5 @@ Os projetos externos consultados estão em `C:\Users\danil\Documents\Acamp` e `C
 | `src-tauri/src/open_feedback.rs` | Validação da devolutiva formativa do agente para respostas abertas. |
 | `src-tauri/src/topic_lesson.rs` | Geração de seções e validação da base textual das perguntas. |
 | `src-tauri/src/study_test.rs` | Geração e validação da prova personalizada. |
-| `src-tauri/src/quiz.rs` | Geração, validação, armazenamento e respostas do estudo inteligente. |
+| `src-tauri/src/quiz.rs` | Armazenamento, progresso e comandos da sessão. |
+| `src-tauri/src/quiz_questions.rs` | Tipos, validação, projeção pública e correção das questões. |

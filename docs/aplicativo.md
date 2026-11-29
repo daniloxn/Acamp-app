@@ -14,19 +14,18 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 - Vite configurado para ignorar `src-tauri/target` durante o desenvolvimento.
 - Aba **Guia de estudo** que usa automaticamente o arquivo cadastrado no assunto e gera o resultado pelo CLI local, sem novo upload na aba.
 - Tela inicial de assuntos. Cada assunto tem objetivo, etapa, nível declarado e conversa própria, persistidos no `localStorage`.
-- Na tela inicial, o formulário de assunto só aparece após clicar em **Novo assunto** ou **Materiais**; sem assuntos há uma mensagem de estado vazio.
+- **Novo assunto** começa pelo anexo. O título vem do conteúdo, e o assunto começa no contexto Iniciante. O botão **Materiais** permite editar os dados e os arquivos de um assunto existente.
 - Cada cartão de assunto permite apagá-lo após confirmação. A operação limpa a matéria e sua conversa do armazenamento local, o histórico de questões no backend e o cache do guia atual quando não é compartilhado.
 - O contexto do assunto e até 30 mensagens válidas anteriores entram no prompt quando uma sessão começa ou muda de matéria; mensagens de comando não são repetidas como conteúdo da conversa.
 - O chat encaminha comandos de barra do `agy` sem acrescentar o texto de contexto do ACAMP. Consultas que o modo persistente não aceita são executadas isoladamente. `/clear` apaga o histórico da matéria e reinicia a sessão; `/compact` resume o contexto, mantém as mensagens visíveis e inicia uma sessão com o resumo salvo. `/help` consulta os comandos aceitos pela versão instalada.
 - Cadastro e edição de materiais por assunto: arquivos extraídos localmente e links de referência. O chat recebe trechos dos arquivos, com limite de 10 mil caracteres por chamada.
 - Guia persistido por assunto no `localStorage` e em cache no diretório de dados do aplicativo; a geração inicia ao criar assunto com arquivo e prioriza PDF. A reabertura reutiliza o guia sem executar o CLI novamente.
-- O **Início** mostra a lista de assuntos e suas ações. **Continuar** retoma a última aba para o assunto visitado mais recentemente.
-- A aba **Estudar hoje** fica dentro de cada assunto. A sessão rápida de 5, 10 ou 15 minutos usa apenas os cartões disponíveis e os erros do último teste daquela matéria. O atalho para os flashcards mostra a contagem atual. As atividades concluídas ficam salvas.
+- O **Início** mostra a lista de assuntos e suas ações. **Continuar** retoma a última aba para o assunto visitado mais recentemente. Destinos antigos de Estudar hoje abrem o Guia de estudo do mesmo assunto.
 - A aba **Temas** gera uma seção didática e cinco perguntas sobre o tema. A última nota aparece na lista da matéria. Os registros anteriores de testes, sessões rápidas e cartões ficam salvos.
 - A barra lateral pode ser recolhida pelo botão no topo. A aba **Início** contém a lista de assuntos. A logo abre essa tela e permanece visível na barra recolhida, junto dos ícones de navegação. A preferência de largura é salva localmente. Janelas estreitas usam a navegação compacta do assunto.
 - Indicador lateral compacto de limites do CLI: menor percentual do `agy` no botão, detalhes ao passar o mouse ou expandir, atualização silenciosa em segundo plano e indicação quando Gemini não oferece consulta automática.
-- Aba **Estudo inteligente** com rodadas de seis questões, feedback por alternativa incorreta, registro de respostas no backend e geração adaptativa após a rodada.
-- A primeira rodada do estudo inteligente é preparada em segundo plano ao salvar um assunto com arquivo; abrir a aba carrega o resultado salvo.
+- Aba **Estudo inteligente** com três níveis por XP, seis formatos, diagramas locais e feedback por questão. O build, a suíte Rust e o fluxo em Chromium com ponte Tauri simulada em 1100 px e 390 px passaram. A geração com Antigravity também foi exercitada no ACAMP Desktop com material sintético, incluindo um lote com os seis formatos e um fluxograma visível antes da resposta.
+- A geração usa lotes de seis. O primeiro é preparado ao salvar material, e os seguintes começam na correção da última questão. O histórico e o XP são retomados por assunto.
 
 ## Verificações feitas
 

@@ -19,6 +19,22 @@
 .topic-study-setup { display: grid; gap: 14px; justify-items: start; }
 .topic-study-setup label { display: grid; width: 100%; gap: 8px; font-size: 0.875rem; font-weight: 800; }
 .topic-study-setup input { width: 100%; padding: 10px 12px; border: 1px solid var(--surface-strong, #d5e3d4); border-radius: 10px; color: var(--ink, #244432); background: var(--surface, #f8faf7); }
+.topic-study-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-muted, #edf5eb);
+  color: var(--ink, #2d5b40);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.topic-study-action:hover { background: var(--surface-muted, #e0efde); }
+.topic-study-action:focus-visible { outline: 2px solid var(--ink-muted, #49815a); outline-offset: 2px; }
 .topic-study-suggestions { display: flex; flex-wrap: wrap; gap: 7px; }
 .topic-study-suggestions button { overflow-wrap: anywhere; text-align: left; max-width: 100%; }
 .topic-study-back { margin-bottom: 17px; }

@@ -101,7 +101,7 @@ export default function TopicStudy({ subject, config, isTauri, onSave, onMateria
         </label>
         {suggestions.length > 0 && <div className="topic-study-suggestions" aria-label="Temas do guia">
           {suggestions.map(title => <button type="button" key={title} disabled={generating}
-            className="study-today-review" onClick={() => setTopic(title)}>{title}</button>)}
+            className="topic-study-action" onClick={() => setTopic(title)}>{title}</button>)}
         </div>}
         <button type="submit" className="test-button" disabled={!topic.trim() || generating || !isTauri}>
           {generating ? <LoaderCircle size={17} className="spin" aria-hidden="true"/> : <Sparkles size={17} aria-hidden="true"/>}
@@ -144,7 +144,7 @@ function TopicLessonView({ study, onSave, onBack }: {
   }
 
   return <>
-    <button type="button" className="study-today-review topic-study-back" onClick={onBack}>
+    <button type="button" className="topic-study-action topic-study-back" onClick={onBack}>
       <ArrowLeft size={16} aria-hidden="true"/> Voltar aos temas
     </button>
     <header className="guide-heading"><h1>{study.topic}</h1></header>

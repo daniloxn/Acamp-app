@@ -1,34 +1,41 @@
 # Estudo inteligente
 
-## Objetivo
+A prática usa o material do assunto para preparar questões em português e dar feedback após cada resposta. Os três níveis progridem de reconhecimento de conceitos a aplicação, interpretação e justificativa.
 
-O aluno pratica o conteúdo de um assunto em rodadas de múltipla escolha. Cada resposta gera feedback e orienta as próximas questões. A prática usa arquivos cadastrados no assunto; links ainda não fornecem conteúdo extraído.
+## Níveis e geração implementados
 
-## Implementado
+- **Básico**, **Intermediário** e **Avançado** têm meta de 90 XP e mínimo de 12 questões cada. A passagem é avaliada ao final de um lote. Se faltar XP, o aluno recebe outro lote de seis no mesmo nível com o XP acumulado. Ao iniciar o nível seguinte, o XP daquele nível começa em zero.
+- O primeiro lote começa a ser preparado ao salvar o assunto com arquivo. A lista de assuntos mostra a preparação, a disponibilidade ou a falha. A aba permite iniciar a preparação manualmente quando necessário.
+- Ao registrar a sexta resposta, o aplicativo prepara em segundo plano o lote seguinte com a dificuldade do nível de destino. Os tópicos com menor desempenho no lote recém-corrigido orientam a seleção. O agente recebe enunciados recentes como referência e o backend rejeita coincidências textuais normalizadas com o histórico.
+- A última correção fica disponível durante a espera. Quando a geração falha, novas tentativas reaproveitam as respostas e o XP salvos. A aba retoma a questão, a correção e o lote que já tiver sido preparado ao reabrir.
 
-- Aba **Estudo inteligente** dentro de cada assunto. Ao salvar um assunto com arquivo, o ACAMP começa a gerar a primeira rodada em segundo plano, com seis questões de quatro opções cada. Ao abrir a aba, o aluno encontra as questões já salvas quando a preparação terminou.
-- A lista de assuntos indica quando as questões estão sendo preparadas, prontas ou pendentes após falha. Assuntos antigos sem rodada e falhas de preparação oferecem uma ação manual para tentar novamente.
-- A IA recebe trechos dos arquivos e, quando disponível, o guia (em versões antigas, apenas a parte anterior aos complementos externos). O prompt pede apenas fatos do material, uma resposta correta, explicação da resposta correta e explicação específica para cada opção incorreta.
-- O backend valida o JSON gerado, a quantidade de questões e opções e a presença das explicações antes de salvar a rodada.
-- Cada escolha é registrada imediatamente no backend Rust, no arquivo de dados do aplicativo `quizzes/<id-do-assunto>.json`. Reabrir a aba recupera a questão atual e o feedback já dado.
-- Ao apagar um assunto pela lista, o arquivo de histórico de questões correspondente também é removido.
-- Ao errar, o aluno vê por que sua opção está incorreta e por que a correta está certa. Ao acertar, vê a explicação da correta.
-- Após a sexta questão, a interface mostra o resultado e o estado de geração da próxima rodada. O backend resume os tópicos com erros anteriores e exige que as quatro primeiras questões novas sejam desses tópicos; as duas restantes revisam outros conceitos. Se não há erros, a rodada revisa conceitos do material sem essa concentração.
-- A interface nunca recebe o índice correto ou as explicações antes de registrar a resposta. Uma resposta repetida à mesma questão não altera o registro.
-- A preparação inicial usa uma proteção no backend: se já existe qualquer rodada para o assunto, salvar ou editar seus materiais não dispara outra primeira rodada.
+## Formatos e pontuação
 
-## Limites atuais
+| Formato | XP |
+| --- | --- |
+| Uma alternativa e verdadeiro ou falso | 10 por acerto ou 0 por erro |
+| Seleção de várias alternativas | 10 para o conjunto certo, 5 para parte do conjunto sem marcar incorretas ou 0 |
+| Associação entre termos e descrições, ordenação de etapas | 10 se todos os pares ou posições estiverem corretos, 5 a partir de metade ou 0 |
+| Resposta aberta | 10, 5 ou 0 conforme a devolutiva formativa, que inclui pontos fortes, lacunas e um exemplo |
 
-- O texto enviado à geração é limitado a até 7 mil caracteres do guia e 11 mil caracteres dos arquivos. Ainda não há busca por trechos relevantes em documentos longos.
-- O nome dos tópicos e o conteúdo das questões vêm da IA. O backend valida a distribuição dos tópicos fracos, mas ainda não comprova automaticamente cada afirmação ou referência contra o arquivo.
-- Se a IA não devolver o formato ou a distribuição exigidos, a rodada não é salva e o aluno pode tentar novamente. Uma nova tentativa pode consumir outra chamada ao CLI.
-- Se o aluno abrir a aba enquanto a preparação em segundo plano ainda está em andamento, a aba aguarda o resultado antes de mostrar as questões.
-- O histórico é local ao computador e não sincroniza entre dispositivos.
-- O nível declarado do assunto ainda não é atualizado automaticamente pela pontuação; isso precisará de critérios e confirmação do aluno.
+Os dois primeiros lotes de cada nível distribuem os formatos. A ordenação depende de uma sequência inequívoca no material. Associação permite escolher um termo e vincular a descrição por clique ou teclado. O mesmo símbolo aparece nos dois lados de cada par, e o contador mostra quantos faltam para confirmar. Em questões de múltiplas alternativas, as respostas selecionadas recebem fundo de alto contraste e uma marca de seleção. Na ordenação, arraste pela alça com mouse ou toque, ou use os controles de seta. A lista indica onde o item será inserido. A resposta aberta tem contorno visível, foco destacado e contagem de caracteres. O gabarito e as explicações ficam no backend até a resposta ser corrigida.
 
-## Melhorias futuras
+O agente pode descrever um diagrama por lote em blocos de comparação ou fluxos com setas. O aplicativo desenha o esquema localmente e exibe sua descrição. O enunciado é redigido para continuar válido se o esquema for omitido. Antes da resposta, o aplicativo exibe apenas fluxos de questões de alternativas que não citam literalmente as opções corretas. Comparações, esquemas dos demais formatos e fluxos que citam o gabarito aparecem na correção, inclusive em questões já salvas. Diagramas malformados ou excedentes são descartados durante a validação.
 
-- Buscar passagens relevantes em todos os arquivos do assunto e citar trechos verificáveis.
-- Permitir escolher tamanho e dificuldade da rodada sem perder a regra adaptativa.
-- Exibir evolução por tópico e sugerir atualização do nível de aprendizagem após evidências suficientes.
-- Evitar questões muito parecidas entre rodadas com verificação semântica.
+## Histórico, limites e propostas
+
+- `quizzes/<id-do-assunto>.json` guarda os lotes, as respostas e as correções localmente, com gravação atômica. XP e avanço são calculados a partir das respostas persistidas. Chamadas concorrentes para o mesmo lote compartilham seu resultado.
+- Rodadas antigas continuam no histórico. Se houver uma rodada antiga em andamento, o aluno pode terminá-la com a correção original antes de praticar no nível Básico. A exclusão do assunto remove o histórico local.
+- O agente recebe até 11 mil caracteres dos arquivos e até 7 mil do guia associado. Links continuam como referência, e a geração depende de um arquivo com texto.
+- A validação confere o formato, a quantidade, a consistência dos gabaritos e a repetição textual. A confirmação automática dos fatos e referências nas passagens originais e a detecção de perguntas semanticamente equivalentes seguem propostas.
+- Sincronização e indicadores de evolução por tema seguem como propostas.
+
+Em teste isolado com o Antigravity CLI 1.5.20, a geração nativa em modo headless produziu um JPEG no diretório de artefatos do CLI. A integração usa o identificador do resultado em modo headless para localizar a adaptação da figura nas saídas dessa execução.
+
+## Figuras dos PDFs e adaptações
+
+- Ao anexar um PDF com texto extraível no desktop, o ACAMP pode recortar a maior região visual de até dez páginas. A busca considera imagens incorporadas e grupos de traços vetoriais. O recorte e o texto da mesma página permitem associar uma figura ao assunto da pergunta.
+- A preparação pode associar uma figura a uma das seis questões do lote. O app mostra o arquivo e a página de origem. O enunciado é autossuficiente para permitir responder quando a figura não está disponível.
+- Quando o CLI usado para gerar as questões é o `agy`, a IA pode pedir uma adaptação visual. O ACAMP envia a figura escolhida como referência e recolhe o artefato produzido. A legenda identifica a adaptação e oferece acesso à figura original. Se a adaptação falhar, a questão usa o original.
+- O catálogo e as adaptações pertencem ao assunto e ficam fora do armazenamento do navegador. Só figuras de PDFs ainda anexados entram em novos lotes. Questões já salvas conservam os recortes do histórico. Ao excluir o assunto, o aplicativo remove as figuras correspondentes.
+- PDFs cadastrados antes da extração precisam ser reanexados. PDFs digitalizados sem texto, imagens de DOCX ou PPTX e geração de ilustrações sem uma figura de referência seguem como propostas.

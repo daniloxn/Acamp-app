@@ -7,7 +7,7 @@ Registro do projeto organizado por assunto. Leia os tópicos relacionados à tar
 - [Produto e escopo](produto.md): propósito, público e funcionalidades desejadas.
 - [Funcionalidades](funcionalidades.md): catálogo completo, com estado e comportamento esperado.
 - [Guia de estudo](guia-de-estudo.md): fluxo de arquivos, geração e limites atuais.
-- [Estudo inteligente](estudo-inteligente.md): questões, feedback, registro de respostas e adaptação por erros.
+- [Estudo inteligente](estudo-inteligente.md): níveis de XP, geração em lotes, formatos de questão, diagramas e figuras dos PDFs.
 - [Temas](temas.md) — seções temáticas, verificação de compreensão e notas.
 - [Teste](teste.md) — prova configurável, prazo e revisão de respostas.
 - [Flashcards](flashcards.md): termos, explicações e agendamento de revisão.
