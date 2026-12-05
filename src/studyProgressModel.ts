@@ -1,5 +1,5 @@
 import { findGuideSection, readGuideSections, type GuideSection } from './guideSections';
-import { selectGuideSource, type StudySubject } from './studySubjects';
+import { selectSubjectGuideSource, type StudySubject } from './studySubjects';
 import { type TestAttempt, type TestQuestion } from './studyTestModel';
 
 export type TopicProgress = {
@@ -20,7 +20,7 @@ export function questionTopic(question: TestQuestion, sections: GuideSection[]):
 
 export function subjectGuideSections(subject: StudySubject): GuideSection[] {
   const guide = subject.guide;
-  return guide && guide.sourceId === selectGuideSource(subject.sources)?.id ? readGuideSections(guide.text) : [];
+  return guide && guide.sourceId === selectSubjectGuideSource(subject)?.id ? readGuideSections(guide.text) : [];
 }
 
 export function emptyTopic(name: string): TopicProgress {

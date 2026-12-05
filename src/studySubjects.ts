@@ -4,7 +4,10 @@ import type { TestAttempt } from './studyTestModel';
 import type { Flashcard, FlashcardDeck } from './flashcardSchedule';
 
 /** Tipos compartilhados pelo histórico da conversa e pelos materiais da matéria. */
-export type Message = { role: 'user' | 'assistant'; text: string; error?: boolean; command?: boolean };
+export type Message = {
+  role: 'user' | 'assistant'; text: string; error?: boolean; command?: boolean;
+  activity?: { seconds: number; steps: string[] };
+};
 export type SubjectSource = { id: string; kind: 'file' | 'link'; name: string; text: string; url?: string };
 export type StudySubject = {
   id: string;
@@ -15,6 +18,7 @@ export type StudySubject = {
   messages: Message[];
   conversationSummary?: string;
   sources: SubjectSource[];
+  guideSourceId?: string;
   guide?: { sourceId: string; text: string; version?: number };
   guideAttemptedSourceId?: string;
   flashcardDeck?: FlashcardDeck;
@@ -31,9 +35,15 @@ export function selectGuideSource(sources: SubjectSource[]): SubjectSource | und
   return files.find(source => source.name.toLowerCase().endsWith('.pdf')) ?? files[0];
 }
 
+/** Respeita o arquivo que o aluno escolheu como base do guia. */
+export function selectSubjectGuideSource(subject: StudySubject): SubjectSource | undefined {
+  return subject.sources.find(source => source.kind === 'file' && source.id === subject.guideSourceId)
+    ?? selectGuideSource(subject.sources);
+}
+
 /** Seleciona o baralho que corresponde ao material atual da matéria. */
 export function selectSubjectFlashcardDeck(subject: StudySubject): FlashcardDeck | undefined {
-  const source = selectGuideSource(subject.sources);
+  const source = selectSubjectGuideSource(subject);
   return subject.flashcardDeck?.sourceId === source?.id ? subject.flashcardDeck : undefined;
 }
 

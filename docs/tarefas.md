@@ -16,6 +16,10 @@
 
 ## Materiais de estudo
 
+- [x] Adicionar a aba Materiais, preservar arquivos novos no IndexedDB e ler PDF, TXT, MD, DOCX e PPTX com alternativas quando faltar conversor.
+- [ ] Exercitar visualizador e conversão Office no WebView nativo e no Windows; conferir limpeza do IndexedDB, foco, teclado e janela estreita.
+- [ ] Ligar referências de página dos conteúdos gerados à página exata do PDF em Materiais.
+
 - [ ] Criar prompts padronizados para extrair assuntos e gerar planos de estudo.
 - [x] Criar prova configurável com questões de marcar e abertas, prazo e dificuldade.
 - [x] Criar o primeiro prompt padronizado e a aba de guia de estudo a partir de arquivo.
@@ -57,6 +61,10 @@
 ## UX/UI
 
 - [x] Implementar o [plano de UX/UI](ux-ui.md) com skeletons, barra lateral, chat, rolagem, configurações e boas-vindas.
+- [ ] Validar o mascote e o menu do chat no Tauri, em claro/escuro, janela estreita, teclado e movimento reduzido; conferir ditado no WebView alvo.
+- [ ] Definir e implementar envio de anexos por mensagem, busca web verificável e cancelamento de resposta no backend antes de exibir seus controles no chat.
+- [ ] Testar no Tauri o painel de atividade, cronômetro, expansão após resposta e o botão **Pensar** nos CLIs compatíveis.
+- [ ] Conferir no Tauri o redimensionamento do chat com mouse e teclado, limites da janela e retomada do tamanho salvo.
 - [ ] Revisar visualmente o contraste em todas as combinações de tema e estado.
 
 ## Limites da IA

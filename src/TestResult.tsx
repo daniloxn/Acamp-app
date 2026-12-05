@@ -4,6 +4,9 @@ import { BookOpenText, Check, CheckCircle2, Clock3, Layers2, RotateCcw, X } from
 import { findGuideSection, type GuideSection } from './guideSections';
 import { hasReviewFlashcard, type Flashcard, type FlashcardContent } from './flashcardSchedule';
 import { createTestErrorFlashcard, hasTestAnswer, testOptionLetter, type OpenFeedback, type TestAnswer, type TestAttempt, type TestQuestion } from './studyTestModel';
+import { actionButton, actionButtonSecondary, card, cardIcon, cardTitle, cx, feedbackClass, optionClass, optionLetterClass, optionList, reviewActions, testPrompt, testQuestion, testQuestions, type OptionState } from './components/ui/classes';
+
+const answerText = 'mt-2 mb-0 whitespace-pre-wrap leading-[1.55]';
 
 /** Compartilha os sinais visuais do Estudo inteligente nas alternativas corrigidas da prova. */
 export function ObjectiveReview({ question, answer }: {
@@ -16,25 +19,25 @@ export function ObjectiveReview({ question, answer }: {
   const feedbackTitle = correct ? 'Você acertou!' : selected === undefined ? 'Questão em branco' : 'Você errou esta questão';
 
   return <>
-    <ul className="smart-options test-review-options" aria-label="Alternativas corrigidas">
+    <ul className={cx(optionList, 'mt-4 list-none p-0')} aria-label="Alternativas corrigidas">
       {question.options.map((option, optionIndex) => {
         const isCorrect = optionIndex === question.correctIndex;
         const isSelected = optionIndex === selected;
-        const state = isCorrect ? 'correct' : isSelected ? 'wrong' : 'muted';
-        return <li key={optionIndex} className={`smart-option ${state}`}>
-          <span className="smart-option-letter">{testOptionLetter(optionIndex)}</span>
-          <span>{option}</span>
-          {(isCorrect || isSelected) && <span className="test-option-status">
+        const state: OptionState = isCorrect ? 'correct' : isSelected ? 'wrong' : 'muted';
+        return <li key={optionIndex} className={cx(optionClass(state), 'min-w-0 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-2.5 max-sm:gap-y-1.75')}>
+          <span className={optionLetterClass(state)}>{testOptionLetter(optionIndex)}</span>
+          <span className="flex-1">{option}</span>
+          {(isCorrect || isSelected) && <span className="inline-flex flex-none items-center gap-1.25 text-12 font-extrabold max-sm:col-start-2">
             {isCorrect ? <Check size={16} aria-hidden="true"/> : <X size={16} aria-hidden="true"/>}
             <span>{isCorrect ? isSelected ? 'Você acertou' : 'Correta' : 'Sua escolha'}</span>
           </span>}
         </li>;
       })}
     </ul>
-    <div className={`smart-feedback ${correct ? 'success' : selected === undefined ? 'test-feedback-unanswered' : 'mistake'}`}>
+    <div className={cx(feedbackClass(correct ? 'success' : selected === undefined ? 'unanswered' : 'mistake'), '[&_p+p]:mt-3')}>
       <strong>{feedbackTitle}</strong>
-      {wrongExplanation && <p><b>Por que sua escolha está incorreta</b> {wrongExplanation}</p>}
-      <p><b>Por que a resposta correta está certa</b> {question.explanation}</p>
+      {wrongExplanation && <p><b className="block">Por que sua escolha está incorreta</b> {wrongExplanation}</p>}
+      <p><b className="block">Por que a resposta correta está certa</b> {question.explanation}</p>
     </div>
   </>;
 }
@@ -58,37 +61,37 @@ export default function TestResult({ attempt, canGenerate, reviewCards, onAddRev
     question.kind === 'multipleChoice' && attempt.answers[index] === question.correctIndex).length;
 
   return <>
-    <section className="test-card test-summary">
-      <span className="test-form-icon">{attempt.submittedAt === undefined ? <Clock3 size={22} aria-hidden="true"/>
+    <section className={card}>
+      <span className={cx(cardIcon, 'mb-3')}>{attempt.submittedAt === undefined ? <Clock3 size={22} aria-hidden="true"/>
         : <CheckCircle2 size={22} aria-hidden="true"/>}</span>
-      <h2>{attempt.submittedAt === undefined ? 'Tempo esgotado' : 'Teste entregue'}</h2>
-      {objectiveCount > 0 && <p><strong>{correct} de {objectiveCount}</strong> acertos nas questões de marcar.</p>}
-      {attempt.settings.open > 0 && <p>Compare suas respostas abertas com as respostas esperadas.</p>}
-      {canGenerate && <button type="button" className="test-button" onClick={onNewTest}><RotateCcw size={16} aria-hidden="true"/> Novo teste</button>}
+      <h2 className={cardTitle}>{attempt.submittedAt === undefined ? 'Tempo esgotado' : 'Teste entregue'}</h2>
+      {objectiveCount > 0 && <p className="my-2.5 leading-normal"><strong>{correct} de {objectiveCount}</strong> acertos nas questões de marcar.</p>}
+      {attempt.settings.open > 0 && <p className="my-2.5 leading-normal">Compare suas respostas abertas com as respostas esperadas.</p>}
+      {canGenerate && <button type="button" className={cx(actionButton, 'mt-1.5')} onClick={onNewTest}><RotateCcw size={16} aria-hidden="true"/> Novo teste</button>}
     </section>
-    <ol className="test-questions">
+    <ol className={testQuestions}>
       {attempt.questions.map((question, index) => {
         const answer = attempt.answers[index];
         const reviewCard = createTestErrorFlashcard(question, answer);
         const guideSection = reviewCard && question.kind === 'multipleChoice'
           ? findGuideSection(guideSections, question) : undefined;
         const cardSaved = reviewCard !== null && hasReviewFlashcard(reviewCards, reviewCard);
-        return <li key={index} className="test-card test-question test-result">
-          <h3>{index + 1}. {question.prompt}</h3>
+        return <li key={index} className={testQuestion}>
+          <h3 className={testPrompt}>{index + 1}. {question.prompt}</h3>
           {question.kind === 'multipleChoice' ? <ObjectiveReview question={question} answer={answer}/> : <>
-            <p><b>Sua resposta</b> {hasTestAnswer(answer) ? answer : 'Em branco'}</p>
-            <p><b>Resposta esperada</b> {question.expectedAnswer}</p>
+            <p className={answerText}><b className="block text-ink">Sua resposta</b> {hasTestAnswer(answer) ? answer : 'Em branco'}</p>
+            <p className={answerText}><b className="block text-ink">Resposta esperada</b> {question.expectedAnswer}</p>
             {typeof answer === 'string' && <OpenAnswerFeedback key={`${attempt.deadline}-${index}`} question={question} answer={answer}
               feedback={attempt.openFeedback?.[index]} config={config} isTauri={isTauri}
               onFeedback={feedback => onOpenFeedback(index, feedback)} onActivity={onActivity}/>}
           </>}
-          {reviewCard && <div className="test-review-card-action">
-            <button type="button" className="test-button test-button-secondary" aria-disabled={cardSaved}
+          {reviewCard && <div className={reviewActions}>
+            <button type="button" className={actionButtonSecondary} aria-disabled={cardSaved}
               onClick={() => { if (!cardSaved) onAddReviewCard({ ...reviewCard, topic: reviewCard.topic || guideSection?.title }); }}>
               {cardSaved ? <Check size={17} aria-hidden="true"/> : <Layers2 size={17} aria-hidden="true"/>}
               <span aria-live="polite">{cardSaved ? 'Flashcard adicionado' : 'Criar flashcard deste erro'}</span>
             </button>
-            {guideSection && <button type="button" className="test-button test-button-secondary"
+            {guideSection && <button type="button" className={actionButtonSecondary}
               title={guideSection.title} onClick={() => onReviewGuide(guideSection)}>
               <BookOpenText size={17} aria-hidden="true"/> Rever no guia
             </button>}

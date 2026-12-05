@@ -7,6 +7,9 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 - Animações de abertura e navegação, skeletons por atividade, chat com bolhas de streaming e rolagem condicional, configurações locais de perfil e aparência. Veja [UX/UI](ux-ui.md).
 
 - Conversa exclusivamente no chat flutuante, no canto inferior direito das abas de guia e estudo inteligente, com minimização e preservação do rascunho e da execução. Etapa e nível ficam em **Contexto do assunto**, dentro do popup. A antiga aba e a ação de expandir foram removidas; abrir um assunto leva ao guia.
+- O painel flutuante permite redimensionar largura e altura pela alça no cabeçalho ou pelas setas do teclado; o tamanho escolhido fica no `localStorage` e é limitado ao espaço visível. Em largura compacta, o painel usa a largura disponível da tela.
+- O campo do chat usa `AiMascotInput` e `ChatAgentMenu` em `src/components/ui/`: mascote único com movimento entre cabeçalho e campo, estados de processamento/ditado e seleção de agente, modelo e esforço vinculada à configuração real. NVIDIA e caminho personalizado usam o diálogo de configuração.
+- `ThinkingPromptInput` fornece a apresentação do andamento no chat: cronômetro, etapas reais do CLI e resumo expansível após a resposta. A visualização integral do componente permanece reutilizável; o chat usa apenas sua região de atividade para preservar o histórico e o compositor com mascote.
 - Base desktop com Tauri 2, React e TypeScript.
 - Tela de conversa que formata as respostas da IA em Markdown durante a geração e no histórico. Mensagens do aluno, erros e estado de execução do CLI aparecem como texto simples.
 - Configuração de executável e argumentos personalizados.
@@ -14,7 +17,7 @@ O código está organizado em componentes e hooks por funcionalidade. A refatora
 - Vite configurado para ignorar `src-tauri/target` durante o desenvolvimento.
 - Aba **Guia de estudo** que usa automaticamente o arquivo cadastrado no assunto e gera o resultado pelo CLI local, sem novo upload na aba.
 - Tela inicial de assuntos. Cada assunto tem objetivo, etapa, nível declarado e conversa própria, persistidos no `localStorage`.
-- **Novo assunto** começa pelo anexo. O título vem do conteúdo, e o assunto começa no contexto Iniciante. O botão **Materiais** permite editar os dados e os arquivos de um assunto existente.
+- **Novo assunto** começa pelo anexo. O título vem do conteúdo, e o assunto começa no contexto Iniciante. O botão **Materiais** abre o leitor dos anexos; **Gerenciar materiais** edita os dados e arquivos. Os originais novos ficam no IndexedDB. A prévia Office e a navegação PDF ainda precisam de verificação visual no WebView nativo. Veja [Materiais](materiais.md).
 - Cada cartão de assunto permite apagá-lo após confirmação. A operação limpa a matéria e sua conversa do armazenamento local, o histórico de questões no backend e o cache do guia atual quando não é compartilhado.
 - O contexto do assunto e até 30 mensagens válidas anteriores entram no prompt quando uma sessão começa ou muda de matéria; mensagens de comando não são repetidas como conteúdo da conversa.
 - O chat encaminha comandos de barra do `agy` sem acrescentar o texto de contexto do ACAMP. Consultas que o modo persistente não aceita são executadas isoladamente. `/clear` apaga o histórico da matéria e reinicia a sessão; `/compact` resume o contexto, mantém as mensagens visíveis e inicia uma sessão com o resumo salvo. `/help` consulta os comandos aceitos pela versão instalada.

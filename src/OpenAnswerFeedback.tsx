@@ -4,6 +4,7 @@ import { LoaderCircle, Sparkles } from 'lucide-react';
 import { agentRequest } from './localAgentOptions';
 import type { StudyCliConfig } from './conversation';
 import type { OpenFeedback, TestQuestion } from './studyTestModel';
+import { actionButtonSecondary, alertBox, cx, feedbackClass, reviewActions } from './components/ui/classes';
 
 const feedbackLabels = { correct: 'Resposta completa', partial: 'Resposta parcialmente correta', incorrect: 'Resposta precisa de revisão' };
 
@@ -38,19 +39,19 @@ export default function OpenAnswerFeedback({ question, answer, feedback, config,
     }
   }
 
-  if (feedback) return <div className={`smart-feedback ${feedback.assessment === 'correct' ? 'success' : 'mistake'}`} aria-live="polite">
+  if (feedback) return <div className={cx(feedbackClass(feedback.assessment === 'correct' ? 'success' : 'mistake'), '[&_p+p]:mt-3')} aria-live="polite">
     <strong>{feedbackLabels[feedback.assessment]}</strong>
-    <p><b>O que você explicou bem</b> {feedback.strengths}</p>
-    <p><b>O que faltou ou pode melhorar</b> {feedback.gaps}</p>
-    <p><b>Exemplo de resposta</b> {feedback.example}</p>
+    <p><b className="block">O que você explicou bem</b> {feedback.strengths}</p>
+    <p><b className="block">O que faltou ou pode melhorar</b> {feedback.gaps}</p>
+    <p><b className="block">Exemplo de resposta</b> {feedback.example}</p>
   </div>;
 
   if (!answer.trim() || !isTauri) return null;
-  return <div className="test-review-card-action">
-    <button type="button" className="test-button test-button-secondary" disabled={loading} onClick={() => void reviewAnswer()}>
+  return <div className={reviewActions}>
+    <button type="button" className={actionButtonSecondary} disabled={loading} onClick={() => void reviewAnswer()}>
       {loading ? <LoaderCircle size={17} className="spin" aria-hidden="true"/> : <Sparkles size={17} aria-hidden="true"/>}
       {loading ? 'Avaliando resposta…' : 'Receber feedback da IA'}
     </button>
-    {error && <p className="guide-error" role="alert">{error}</p>}
+    {error && <p className={alertBox} role="alert">{error}</p>}
   </div>;
 }

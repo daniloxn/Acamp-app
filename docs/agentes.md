@@ -4,6 +4,10 @@
 
 Abra **Configurar agente** para escolher o provedor usado no chat, na geração dos guias e no estudo inteligente.
 
+O menu no rodapé do chat permite trocar diretamente entre Automático, Codex CLI, Claude Code, Antigravity e Gemini CLI, além dos modelos e esforços oferecidos pelos mesmos seletores locais da configuração. Essa escolha é salva para chat, guias e questões e reinicia a conexão quando necessário. NVIDIA API e caminho personalizado abrem **Configurar agente** para informar chave, modelo ou executável antes de salvar. O menu mostra a configuração solicitada; a identificação do modelo efetivo pelo CLI segue pendente.
+
+O botão **Pensar** é um atalho para escolher esforço `high` nos CLIs compatíveis. Ele altera a mesma configuração de agente usada em todo o aplicativo e pode reiniciar a sessão. Os passos mostrados junto da resposta vêm de eventos de status e etapa emitidos pelo CLI; a interface não inventa pensamentos do modelo.
+
 | Opção | Configuração | Execução |
 | --- | --- | --- |
 | Codex CLI | Instale e autentique `codex`. Argumentos adicionais como `--model ID` são opcionais. | Uma chamada `codex exec` por solicitação, com sandbox somente leitura, sessão efêmera e resposta final extraída da saída JSONL. |

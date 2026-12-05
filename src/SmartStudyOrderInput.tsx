@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react';
+import { controlHint, cx, optionLabel, optionLetterClass } from './components/ui/classes';
+
+const handleButton = 'grid h-11 w-11 place-items-center rounded-[8px] border border-transparent p-0 text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 type DragGesture = { item: number; pointerId: number; startY: number; x: number; y: number; moved: boolean };
 type DropIndicator = { item: number; slot: number | null };
@@ -69,7 +72,7 @@ export default function SmartStudyOrderInput({ items, order, disabled, onChange 
   }
 
   useEffect(() => {
-    const scrollPage = list.current?.closest('.smart-page');
+    const scrollPage = list.current?.closest('[data-scroll-page]');
     if (!dragging || !scrollPage) return;
     let frame: number;
     function scrollWhileDragging() {
@@ -92,12 +95,13 @@ export default function SmartStudyOrderInput({ items, order, disabled, onChange 
   }, [dragging]);
 
   return <>
-    <p className="smart-control-hint" id="smart-order-hint">Arraste pela alça ou use as setas para mudar a ordem.</p>
-    <ol ref={list} className="smart-order" aria-labelledby="smart-answer-format" aria-describedby="smart-order-hint">
+    <p className={controlHint} id="smart-order-hint">Arraste pela alça ou use as setas para mudar a ordem.</p>
+    <ol ref={list} className="m-0 grid list-none gap-2 p-0" aria-labelledby="smart-answer-format" aria-describedby="smart-order-hint">
       {order.map((item, position) => <li key={item}
+        className="group/item relative grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-[12px] border border-surface-strong bg-surface px-1.75 py-1.25 [overflow-wrap:anywhere] data-dragging:border-dashed data-dragging:bg-surface-muted data-drop:after:pointer-events-none data-drop:after:absolute data-drop:after:inset-x-0 data-drop:after:z-1 data-drop:after:h-0.75 data-drop:after:rounded-[8px] data-drop:after:bg-selection-fill data-[drop=before]:after:-top-1.5 data-[drop=after]:after:-bottom-1.5 max-[480px]:gap-x-1.25 max-[480px]:px-1.25"
         data-dragging={drop?.item === item || undefined}
         data-drop={drop?.slot === position ? 'before' : drop?.slot === order.length && position === order.length - 1 ? 'after' : undefined}>
-        <button type="button" className="smart-order-grip" disabled={disabled}
+        <button type="button" className={cx(handleButton, 'cursor-grab touch-none select-none bg-surface-muted enabled:hover:border-focus group-data-dragging/item:cursor-grabbing group-data-dragging/item:bg-selection-fill group-data-dragging/item:text-selection-ink')} disabled={disabled}
           aria-label={`Arrastar ${items[item]}`} aria-describedby="smart-order-hint"
           onKeyDown={event => {
             if (event.key === 'Escape' && gesture.current) {
@@ -114,14 +118,14 @@ export default function SmartStudyOrderInput({ items, order, disabled, onChange 
           onLostPointerCapture={event => endDrag(event, false)}>
           <GripVertical size={20} aria-hidden="true"/>
         </button>
-        <span className="smart-option-letter" aria-hidden="true">{position + 1}</span>
-        <span className="smart-option-label">{items[item]}</span>
-        <div className="smart-order-actions">
-          <button type="button" className="smart-order-button" aria-label={`Subir ${items[item]}`}
+        <span className={cx(optionLetterClass(), 'max-[480px]:w-5.75')} aria-hidden="true">{position + 1}</span>
+        <span className={cx(optionLabel, 'max-[480px]:text-14')}>{items[item]}</span>
+        <div className="flex gap-1 max-[480px]:gap-0">
+          <button type="button" className={cx(handleButton, 'bg-transparent aria-disabled:cursor-default aria-disabled:opacity-[.42] aria-[disabled=false]:hover:border-focus')} aria-label={`Subir ${items[item]}`}
             aria-disabled={disabled || position === 0} onClick={() => moveItem(item, position - 1)}>
             <ArrowUp size={18} aria-hidden="true"/>
           </button>
-          <button type="button" className="smart-order-button" aria-label={`Descer ${items[item]}`}
+          <button type="button" className={cx(handleButton, 'bg-transparent aria-disabled:cursor-default aria-disabled:opacity-[.42] aria-[disabled=false]:hover:border-focus')} aria-label={`Descer ${items[item]}`}
             aria-disabled={disabled || position === order.length - 1} onClick={() => moveItem(item, position + 1)}>
             <ArrowDown size={18} aria-hidden="true"/>
           </button>

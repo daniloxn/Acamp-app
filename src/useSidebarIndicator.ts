@@ -7,7 +7,7 @@ export function useSidebarIndicator(destination: string, collapsed: boolean) {
   useLayoutEffect(() => {
     const navigation = sidebar.current;
     if (!navigation) return;
-    const activeTab = navigation.querySelector<HTMLElement>('.side-item[aria-current="page"]');
+    const activeTab = navigation.querySelector<HTMLElement>('[data-sidebar-row][aria-current="page"]');
 
     function syncIndicator() {
       if (!navigation) return;
@@ -23,7 +23,7 @@ export function useSidebarIndicator(destination: string, collapsed: boolean) {
     syncIndicator();
     const observer = new ResizeObserver(syncIndicator);
     observer.observe(navigation);
-    navigation.querySelectorAll('.side-item, .side-subject').forEach(row => observer.observe(row));
+    navigation.querySelectorAll('[data-sidebar-row]').forEach(row => observer.observe(row));
     return () => observer.disconnect();
   }, [destination, collapsed]);
 

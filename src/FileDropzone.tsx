@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
-import './file-dropzone.css';
 
 type Props = {
   accept: string;
@@ -64,6 +63,7 @@ export default function FileDropzone({ accept, reading, disabled, onAddFiles }: 
     onAddFiles(droppedFiles);
   }
 
+  // A cena da pasta reage a estas classes em src/tailwind.css (@layer components).
   const stateClass = [
     'file-dropzone',
     isDragOver ? 'is-drag-over' : '',
@@ -86,6 +86,7 @@ export default function FileDropzone({ accept, reading, disabled, onAddFiles }: 
       onDrop={handleDrop}
     >
       <input
+        className="pointer-events-none absolute h-px w-px opacity-0"
         type="file"
         accept={accept}
         multiple
@@ -95,15 +96,15 @@ export default function FileDropzone({ accept, reading, disabled, onAddFiles }: 
           event.target.value = '';
         }}
       />
-      <div className="dropzone-scene" aria-hidden="true">
+      <div className="pointer-events-none relative mb-1 h-18.5 w-24" aria-hidden="true">
         <span className="dropzone-glow" />
-        <svg className="dropzone-folder-back" viewBox="0 0 96 68" fill="none">
+        <svg className="absolute bottom-0 left-0 z-1 h-17 w-24" viewBox="0 0 96 68" fill="none">
           <path
             d="M8 15C8 10.5817 11.5817 7 16 7H35.4C37.94 7 40.32 8.21 41.82 10.26L44.6 14H80C84.4183 14 88 17.5817 88 22V56C88 60.4183 84.4183 64 80 64H16C11.5817 64 8 60.4183 8 56V15Z"
             className="folder-back-shape"
           />
         </svg>
-        <div className="dropzone-files">
+        <div className="absolute inset-0 z-2">
           <span className="dropzone-file dropzone-file-left">
             <i />
             <i />
@@ -118,7 +119,7 @@ export default function FileDropzone({ accept, reading, disabled, onAddFiles }: 
             <i />
           </span>
         </div>
-        <svg className="dropzone-folder-front" viewBox="0 0 96 52" fill="none">
+        <svg className="dropzone-folder-front absolute bottom-0 left-0 z-3 h-13 w-24" viewBox="0 0 96 52" fill="none">
           <path
             d="M6 12C6 7.58172 9.58172 4 14 4H82C86.4183 4 90 7.58172 90 12L86.4 42.2C85.88 46.64 82.12 50 77.65 50H18.35C13.88 50 10.12 46.64 9.6 42.2L6 12Z"
             className="folder-front-shape"
@@ -126,13 +127,13 @@ export default function FileDropzone({ accept, reading, disabled, onAddFiles }: 
           <path d="M22 14H74" className="folder-front-highlight" />
         </svg>
       </div>
-      <span className="dropzone-title">{titleText}</span>
-      <span className="dropzone-subtitle">
+      <span className="pointer-events-none font-heading text-14 font-extrabold text-ink">{titleText}</span>
+      <span className="pointer-events-none text-12 text-ink-muted">
         {reading ? 'Extraindo texto para o estudo...' : 'ou clique para escolher arquivos do computador'}
       </span>
-      <span className="dropzone-formats" aria-hidden="true">
+      <span className="pointer-events-none mt-1.5 flex flex-wrap justify-center gap-1.5" aria-hidden="true">
         {ACCEPTED_FORMAT_LABELS.map(format => (
-          <span key={format} className="dropzone-format-chip">{format}</span>
+          <span key={format} className="rounded-full border border-surface-strong bg-surface px-2 py-0.75 text-11 font-extrabold tracking-[.04em] text-ink-accent">{format}</span>
         ))}
       </span>
     </label>

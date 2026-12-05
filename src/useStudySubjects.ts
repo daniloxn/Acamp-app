@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { hasReviewFlashcard, scheduleFlashcard, type Flashcard, type FlashcardContent, type FlashcardRating } from './flashcardSchedule';
 import { loadSubjects, saveSubjects, selectGuideSource, selectSubjectFlashcardDeck, type Message, type StudySubject, type SubjectSource } from './studySubjects';
 import { readStudyFile } from './studyFile';
+import { deleteMaterialOriginals, saveMaterialOriginal } from './materialOriginals';
 import { deriveSubjectName } from './studySubjectName';
 import type { StudyPdfFigure } from './studyPdfFigures';
 import type { StudyCliConfig } from './conversation';
@@ -33,6 +34,7 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
   const [isDeletingSubject, setIsDeletingSubject] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const draftFigures = useRef(new Map<string, StudyPdfFigure[]>());
+  const draftOriginals = useRef(new Map<string, File>());
   const newDraftSubjectId = useRef<string | null>(null);
   const savingSubject = useRef(false);
   const draftRevision = useRef(0);
@@ -124,6 +126,7 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
   function resetSubjectDraft() {
     draftRevision.current += 1;
     draftFigures.current.clear();
+    draftOriginals.current.clear();
     newDraftSubjectId.current = null;
     setSubjectNameDraft('');
     setSubjectGoalDraft('');
@@ -178,8 +181,12 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
     setMaterialError('');
     try {
       if (editedSubject) {
+        for (const [sourceId, original] of draftOriginals.current) {
+          if (sourceDrafts.some(source => source.id === sourceId)) await saveMaterialOriginal(subjectId, sourceId, original);
+        }
         await saveAttachedFigures(subjectId, figureSources);
         if (revision !== draftRevision.current) return;
+        await deleteMaterialOriginals(subjectId, editedSubject.sources.filter(source => !sourceDrafts.some(current => current.id === source.id)).map(source => source.id));
         const updatedDetails = {
           name: subjectNameDraft.trim(),
           goal: subjectGoalDraft.trim(),
@@ -189,12 +196,15 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
         updateSubject(subjectId, updatedDetails);
         void prepareFirstStudyBatch({ ...editedSubject, ...updatedDetails });
         resetSubjectDraft();
-        return;
+        return { ...editedSubject, ...updatedDetails };
       }
 
       if (!mainSource) return;
       const name = await deriveSubjectName(mainSource, cliConfig, isTauriRuntime);
       if (revision !== draftRevision.current) return;
+      for (const [sourceId, original] of draftOriginals.current) {
+        if (sourceDrafts.some(source => source.id === sourceId)) await saveMaterialOriginal(subjectId, sourceId, original);
+      }
       await saveAttachedFigures(subjectId, figureSources);
       if (revision !== draftRevision.current) return;
       const newStudySubject: StudySubject = {
@@ -268,6 +278,7 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
           source => source.kind === 'file' && source.name === extractedFile.name && source.text === extractedFile.text,
         );
         const sourceId = existingPdf ? existingPdf.id : crypto.randomUUID();
+        draftOriginals.current.set(sourceId, selectedFile);
         if (extractedFile.figures?.length) draftFigures.current.set(sourceId, extractedFile.figures);
         if (!existingPdf) extractedSources.push({ id: sourceId, kind: 'file', name: extractedFile.name, text: extractedFile.text });
       }
@@ -295,6 +306,7 @@ export function useStudySubjects(cliConfig: StudyCliConfig, onAiActivity: () => 
         guideContent: guideSource?.text ?? null,
         deleteGuideCache: !guideIsShared,
       });
+      await deleteMaterialOriginals(selectedSubject.id, selectedSubject.sources.map(source => source.id));
       setSubjects(currentSubjects => currentSubjects.filter(studySubject => studySubject.id !== selectedSubject.id));
       if (editingSubjectId === selectedSubject.id) resetSubjectDraft();
       setQuizPreparation(previousStates => {

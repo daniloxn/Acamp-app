@@ -16,6 +16,7 @@
 - `src/cliConfig.ts` concentra a leitura, normalização e gravação da configuração do CLI.
 - `src/SubjectDashboard.tsx` concentra a lista, formulário de criação/edição e ações de matéria; recebe dados e ações por propriedades.
 - `src/StudyConversation.tsx` concentra o contexto da conversa, histórico visual, sugestões e compositor de mensagens.
+- `src/components/ui/ai-mascot-input.tsx` concentra a apresentação e os comportamentos locais do campo de entrada, mantendo o envio e o rascunho sob controle de `StudyConversation`.
 - `src/AppDialogs.tsx` concentra os diálogos de exclusão de matéria e configuração do CLI.
 - `src/useStudySubjects.ts` concentra estado, persistência, materiais, criação/edição/exclusão e preparação inicial de questões das matérias.
 - `src/useStudyConversation.ts` concentra o envio, estado de espera e rolagem da conversa.

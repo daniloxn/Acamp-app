@@ -1,6 +1,6 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { agentRequest } from './localAgentOptions';
-import { selectGuideSource, type Message, type StudySubject } from './studySubjects';
+import { selectSubjectGuideSource, type Message, type StudySubject } from './studySubjects';
 
 /** Configuração do agente. Para NVIDIA, args guarda o identificador do modelo. */
 export type StudyCliConfig = { program: string; args: string; model?: string; effort?: string };
@@ -25,7 +25,7 @@ export async function requestStudyReply(
     level: studySubject.level,
     conversationSummary: studySubject.conversationSummary,
     sources: studySubject.sources,
-    guide: studySubject.guide?.sourceId === selectGuideSource(studySubject.sources)?.id
+    guide: studySubject.guide?.sourceId === selectSubjectGuideSource(studySubject)?.id
       ? studySubject.guide?.text : undefined,
   };
   if (!persistentSession || forceOneShot) {

@@ -1,0 +1,61 @@
+/* O compositor mantém um único mascote montado: a posição muda sem reiniciar olhos e ditado. */
+.ai-mascot-composer { position: relative; width: min(780px, 100%); margin-inline: auto; transition: padding-top 300ms var(--motion-ease); }
+.ai-mascot-composer__welcome { display: flex; align-items: center; height: 64px; overflow: hidden; opacity: 1; transition: height 300ms var(--motion-ease), opacity 170ms ease; }
+.ai-mascot-composer__welcome-copy { min-width: 0; padding-left: 78px; }
+.ai-mascot-composer.is-active .ai-mascot-composer__welcome { height: 0; opacity: 0; }
+.ai-mascot-composer:not(.has-welcome), .ai-mascot-composer.is-active { padding-top: 64px; }
+.ai-mascot-composer__mascot { position: absolute; z-index: 2; top: 0; left: 0; pointer-events: none; transition: left 360ms cubic-bezier(.2,.75,.25,1); }
+.ai-mascot-composer.is-active .ai-mascot-composer__mascot,
+.ai-mascot-composer:not(.has-welcome) .ai-mascot-composer__mascot { left: calc(100% - 72px); }
+.ai-mascot-composer__card { transition: border-color var(--motion-fast), box-shadow var(--motion-fast); }
+.ai-mascot-composer__thinking { animation: robot-brain 1.8s ease-in-out infinite; }
+.ai-mascot-composer__think { display: inline-flex; min-height: 30px; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--color-surface-strong); border-radius: 16px; background: var(--color-surface); color: var(--color-ink-muted); font-size: 10px; font-weight: 700; cursor: pointer; }
+.ai-mascot-composer__think[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-success-surface); color: var(--color-ink); }
+.ai-mascot-composer__think:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.ai-mascot-composer__voice-bars { display: flex; align-items: center; gap: 2px; height: 25px; padding: 0 3px; }
+.ai-mascot-composer__voice-bars i { display: block; width: 3px; height: 7px; border-radius: 3px; background: #ef4444; animation: robot-voice 650ms ease-in-out infinite alternate; }
+.ai-mascot-composer__voice-bars i:nth-child(2) { animation-delay: 120ms; }
+.ai-mascot-composer__voice-bars i:nth-child(3) { animation-delay: 250ms; }
+.ai-mascot-composer__voice-bars i:nth-child(4) { animation-delay: 80ms; }
+.ai-mascot-composer__voice-bars i:nth-child(5) { animation-delay: 190ms; }
+
+/* O menu fica acima do campo para caber no painel flutuante e conserva contraste nos temas. */
+.chat-agent-menu { position: relative; min-width: 0; }
+.chat-agent-trigger { display: flex; align-items: center; gap: 5px; max-width: 265px; min-height: 32px; padding: 5px 8px; border: 0; border-radius: 10px; background: var(--color-surface-muted); color: var(--color-ink); font-size: 11px; font-weight: 700; cursor: pointer; }
+.chat-agent-trigger:hover { background: var(--color-surface-strong); }
+.chat-agent-trigger > svg:first-child { color: var(--color-accent); flex: none; }
+.chat-agent-trigger > svg:last-child { flex: none; transition: transform var(--motion-fast); }
+.chat-agent-trigger__name { flex: none; white-space: nowrap; }
+.chat-agent-trigger__model { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.chat-agent-trigger__effort { padding: 2px 4px; border-radius: 4px; background: var(--color-surface); font-size: 10px; white-space: nowrap; }
+.chat-agent-panel { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 5; width: min(340px, calc(100vw - 66px)); max-height: min(370px, calc(100dvh - 250px)); overflow-y: auto; padding: 10px; border: 1px solid var(--color-surface-strong); border-radius: 15px; background: var(--color-surface); color: var(--color-ink); box-shadow: 0 12px 32px #112b2033; }
+.chat-agent-panel__heading { padding: 5px 6px; color: var(--color-ink-muted); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.chat-agent-panel__list { display: grid; gap: 2px; }
+.chat-agent-option { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 7px 9px; border: 0; border-radius: 9px; background: transparent; color: var(--color-ink); text-align: left; cursor: pointer; }
+.chat-agent-option:hover, .chat-agent-option.is-selected { background: var(--color-surface-muted); }
+.chat-agent-option span { display: grid; gap: 1px; }
+.chat-agent-option strong { font-size: 12px; }
+.chat-agent-option small { color: var(--color-ink-muted); font-size: 10px; }
+.chat-agent-option > svg { color: var(--color-accent); }
+.chat-agent-panel__models, .chat-agent-panel__efforts { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 4px 8px; }
+.chat-agent-panel__models button, .chat-agent-panel__efforts button { min-height: 27px; padding: 4px 7px; border: 1px solid var(--color-surface-strong); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font-size: 10px; cursor: pointer; }
+.chat-agent-panel__models button:hover, .chat-agent-panel__efforts button:hover { background: var(--color-surface-muted); }
+.chat-agent-panel__models button.is-selected, .chat-agent-panel__efforts button.is-selected { border-color: var(--color-accent); background: var(--color-success-surface); font-weight: 800; }
+.chat-agent-panel__settings { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 4px; padding: 8px; border: 0; border-top: 1px solid var(--color-surface-strong); background: transparent; color: var(--color-ink); font-size: 11px; font-weight: 700; text-align: left; cursor: pointer; }
+.chat-agent-panel__settings:hover { background: var(--color-surface-muted); }
+.chat-agent-trigger:focus-visible, .chat-agent-panel button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+@keyframes robot-brain { 50% { transform: rotate(15deg) scale(1.12); } }
+@keyframes robot-voice { to { height: 18px; } }
+@media (max-width: 430px) {
+  .chat-agent-trigger { max-width: 205px; }
+  .chat-agent-trigger__model { max-width: 55px; }
+  .chat-agent-trigger__effort { display: none; }
+}
+:root[data-motion="reduce"] .ai-mascot-composer__mascot,
+:root[data-motion="reduce"] .ai-mascot-composer__welcome,
+:root[data-motion="reduce"] .ai-mascot-composer__thinking,
+:root[data-motion="reduce"] .ai-mascot-composer__voice-bars i { transition: none; animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ai-mascot-composer__mascot, .ai-mascot-composer__welcome, .ai-mascot-composer__thinking, .ai-mascot-composer__voice-bars i { transition: none; animation: none; }
+}

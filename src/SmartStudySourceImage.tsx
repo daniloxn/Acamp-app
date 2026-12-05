@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import type { SmartStudySourceFigure } from './smartStudyModel';
+import { controlHint, cx, diagramCaption, diagramFigure, secondaryButton } from './components/ui/classes';
 
 type FigureImage = { dataUrl: string; adapted: boolean };
 
@@ -23,17 +24,17 @@ export default function SmartStudySourceImage({ subjectId, batchId, questionId, 
     return () => { current = false; };
   }, [subjectId, batchId, questionId, original]);
 
-  if (failed) return <p className="smart-control-hint" role="status">Figura indisponível. Você pode responder pelo enunciado.</p>;
-  if (!image) return <p className="smart-control-hint" role="status">Carregando figura…</p>;
+  if (failed) return <p className={controlHint} role="status">Figura indisponível. Você pode responder pelo enunciado.</p>;
+  if (!image) return <p className={controlHint} role="status">Carregando figura…</p>;
 
-  return <figure className="smart-diagram smart-source-figure">
-    <img src={image.dataUrl} alt={figure.description} onError={() => {
+  return <figure className={diagramFigure}>
+    <img className="mx-auto block max-h-115 w-auto max-w-full rounded-[8px] object-contain" src={image.dataUrl} alt={figure.description} onError={() => {
       if (image.adapted) setOriginal(true);
       else setFailed(true);
     }}/>
-    <figcaption>
+    <figcaption className={cx(diagramCaption, 'flex flex-wrap items-center justify-between gap-2.5')}>
       {image.adapted ? 'Ilustração adaptada por IA' : 'Figura do PDF'} · Página {figure.page}
-      {(image.adapted || original) && <button type="button" className="secondary"
+      {(image.adapted || original) && <button type="button" className={cx(secondaryButton, 'min-h-11 rounded-[8px] px-3')}
         onClick={() => setOriginal(image.adapted)}>
         {image.adapted ? 'Ver figura original' : 'Ver versão adaptada'}
       </button>}

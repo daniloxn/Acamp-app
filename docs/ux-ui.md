@@ -12,6 +12,7 @@ Estado em 29/11/2026: implementado. A prioridade é melhorar a percepção de ca
 
 - Redesenhar as bolhas com hierarquia entre mensagem do aluno e resposta do Acamp, largura de leitura confortável e Markdown revisado para links, listas, citações e código. Compactar o cabeçalho para priorizar a conversa.
 - Animar a abertura e a minimização, preservando rascunho, resposta em andamento e foco de retorno. Dar uma entrada leve à mensagem enviada e mostrar “Preparando resposta…” até chegar o primeiro trecho.
+- O campo de composição usa o mascote do componente de referência: desliza do cabeçalho para a borda do campo sem ser recriado, pisca, acompanha o rascunho, fica âmbar durante o processamento e vermelho no ditado. O rodapé oferece agente, modelo e esforço reais, com Enter para enviar e Shift+Enter para nova linha.
 - Reaproveitar os eventos de streaming para mostrar a resposta conforme chega, em uma mesma bolha. Animar a entrada da bolha uma vez e agrupar atualizações se necessário para manter a leitura fluida. Agentes que devolvem a resposta inteira mostram o texto assim que chega. Preservar texto parcial e explicar falhas.
 - Acompanhar a resposta quando o aluno estiver perto do fim. Se subir para reler, respeitar a posição e oferecer “Ir para o final”. Anunciar estado e conclusão para leitores de tela, evitando anunciar cada fragmento.
 
@@ -40,9 +41,27 @@ Estado em 29/11/2026: implementado. A prioridade é melhorar a percepção de ca
 
 ## Implementação de 29/11/2026
 
+### Ajuste do chatbot em 2026-12-05
+
+- Implementado: `AiMascotInput` mantém um só mascote durante a transição; `ChatAgentMenu` troca os provedores locais, modelos e níveis de esforço aceitos no ACAMP; ditado indica atividade e erro do WebView. A configuração rápida usa a mesma persistência do restante do estudo. Movimento reduzido remove as animações.
+- Verificado: `npm run build` passou. A inspeção visual no Tauri nativo e o teste de microfone no WebView ainda estão pendentes neste ambiente.
+- Planejado: contrato para anexar arquivos à mensagem, busca web real e cancelamento de uma resposta em curso. Esses controles não aparecem enquanto não houver execução correspondente no backend.
+
+### Andamento da resposta em 2026-12-05
+
+- Implementado: o componente `ThinkingPromptInput` apresenta cronômetro, brilho discreto e uma lista de etapas reais do agente. No chat, a lista fica na bolha da resposta e pode ser reaberta após concluir; a duração e as etapas públicas são salvas com a mensagem. O botão **Pensar** escolhe esforço alto apenas em CLIs compatíveis.
+- Verificado: `npm run build` passou. Movimento reduzido elimina brilho e animação das etapas. A aparência e a interação no Tauri nativo ainda precisam de inspeção visual.
+- Pendente: o botão de parar do componente completo depende de um comando de cancelamento do backend e não aparece no chat real.
+
+### Tamanho do chat ajustável em 2026-12-05
+
+- Implementado: a alça no cabeçalho do chat aumenta ou reduz largura e altura pelo arraste. As setas também ajustam o tamanho; com Shift, o passo é maior. O tamanho é salvo localmente. Limites mantêm o painel na janela, e o layout compacto continua responsivo.
+- Verificado: TypeScript e Vite passaram em `npm run build`. Arraste, teclado e retomada do tamanho ainda precisam de inspeção no Tauri nativo.
+
 - `StudySkeleton.tsx` fornece formatos de leitura, questão e cartão. No Teste, o formulário permanece à vista e a mensagem de geração acompanha a ação.
-- `appearance.ts`, `appearance.css` e `AppearanceSettings.tsx` mantêm preferências locais com prévia. As paletas Floresta, Oceano e Ameixa alteram ações e foco. As fontes são Acamp, Sistema e Serifada, com tamanho padrão ou maior. O perfil guarda apenas o nome opcional.
+- `appearance.ts`, os tokens de `src/tailwind.css` e `AppearanceSettings.tsx` mantêm preferências locais com prévia. As paletas Floresta, Oceano e Ameixa alteram ações e foco. As fontes são Acamp, Sistema e Serifada, com tamanho padrão ou maior. O perfil guarda apenas o nome opcional.
 - `useChatScroll.ts` controla a rolagem da conversa. A bolha temporária e o resultado final ocupam a mesma posição no histórico. As mensagens de atividade do CLI ficam sob um detalhe expansível.
+- `src/components/ui/ai-mascot-input.tsx` concentra o campo controlado, autoajuste da altura, ditado por voz opcional e o mascote CSS. A animação respeita `prefers-reduced-motion`.
 - `useStudyListMotion.ts` anima cartões do Início ao entrarem na área visível, uma vez por montagem da tela. A configuração de movimento reduzido também se aplica aos flashcards e ao salto para o guia.
 - Verificado com build de produção, Chromium a 1100 px e 390 px com agente simulado, e abertura das boas-vindas no Tauri Linux. A verificação no navegador cobriu skeleton do guia, barra lateral, perfil, persistência das preferências, streaming na mesma bolha, rolagem manual e preservação do rascunho com Escape. Ainda cabe uma revisão visual de contraste em todas as combinações de tema e estado.
 

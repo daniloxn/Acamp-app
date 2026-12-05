@@ -6,6 +6,7 @@ mod guide;
 mod local_agents;
 mod nvidia;
 mod open_feedback;
+mod office_preview;
 mod quiz;
 mod quiz_questions;
 mod quota;
@@ -47,7 +48,7 @@ pub fn run() {
     let application = tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
-        .invoke_handler(tauri::generate_handler![agent_credentials::has_nvidia_api_key, agent_credentials::save_nvidia_api_key, nvidia::test_nvidia_connection, cli::start_cli_session, cli::stop_cli_session, quota::get_cli_usage, cli::run_cli, cli::run_cli_stream, guide::generate_study_guide, flashcards::generate_flashcards, study_test::generate_study_test, topic_lesson::generate_topic_lesson, open_feedback::review_open_answer, quiz::load_quiz_state, quiz::generation::start_quiz_round, quiz::answer_quiz_question, quiz::advance_quiz_question, quiz::figures::store_pdf_figures, quiz::figures::load_quiz_figure, quiz::delete_subject_data])
+        .invoke_handler(tauri::generate_handler![agent_credentials::has_nvidia_api_key, agent_credentials::save_nvidia_api_key, nvidia::test_nvidia_connection, cli::start_cli_session, cli::stop_cli_session, quota::get_cli_usage, cli::run_cli, cli::run_cli_stream, guide::generate_study_guide, flashcards::generate_flashcards, study_test::generate_study_test, topic_lesson::generate_topic_lesson, open_feedback::review_open_answer, office_preview::convert_office_preview, quiz::load_quiz_state, quiz::generation::start_quiz_round, quiz::answer_quiz_question, quiz::advance_quiz_question, quiz::figures::store_pdf_figures, quiz::figures::load_quiz_figure, quiz::delete_subject_data])
         .build(tauri::generate_context!())
         .expect("error while building ACAMP");
     application.run(|_, event| {

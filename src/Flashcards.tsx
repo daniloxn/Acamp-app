@@ -1,14 +1,15 @@
 import { reducedMotion } from './appearance';
 import StudySkeleton from './StudySkeleton';
-import { useEffect, useId, useRef, useState } from 'react';
+import PageHeading from './components/ui/PageHeading';
+import { alertBox, generateButton, guidePage } from './components/ui/classes';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Clock3, Frown, Layers2, LoaderCircle, Meh, Repeat2, Smile, Laugh, Sparkles } from 'lucide-react';
 import type { StudyCliConfig } from './conversation';
 import { flashcardRatings, getFlashcardQueue } from './flashcardSchedule';
 import type { Flashcard, FlashcardContent, FlashcardDeck, FlashcardRating } from './flashcardSchedule';
 import { agentRequest } from './localAgentOptions';
-import { selectGuideSource, selectSubjectFlashcardDeck, selectSubjectFlashcards, type StudySubject } from './studySubjects';
-import './flashcards.css';
+import { selectSubjectGuideSource, selectSubjectFlashcardDeck, selectSubjectFlashcards, type StudySubject } from './studySubjects';
 
 type Props = {
   subject: StudySubject;
@@ -23,12 +24,18 @@ type Props = {
 const ROLL_FALLBACK_MS = 500;
 const ratingIcons = [Frown, Meh, Smile, Laugh];
 const reviewDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const ratingColorVars: Record<string, CSSProperties> = {
+  red: { '--rating-bg': '#fff0ef', '--rating-fg': '#9f333a', '--rating-bd': '#f0c6c8' } as CSSProperties,
+  orange: { '--rating-bg': '#fff3e4', '--rating-fg': '#8b501d', '--rating-bd': '#f1d6b5' } as CSSProperties,
+  lime: { '--rating-bg': '#f2f6de', '--rating-fg': '#4c621e', '--rating-bd': '#d7e2b1' } as CSSProperties,
+  green: { '--rating-bg': '#e8f6ed', '--rating-fg': '#255c3c', '--rating-bd': '#baddc5' } as CSSProperties,
+};
 
 /** Coordena a criação do baralho e a revisão dos cartões disponíveis na matéria. */
 export default function Flashcards({ subject, config, isTauri, onDeck, onRate, onMaterials, onActivity }: Props) {
   const cardContentId = useId();
   const cardButton = useRef<HTMLButtonElement>(null);
-  const source = selectGuideSource(subject.sources);
+  const source = selectSubjectGuideSource(subject);
   const deck = selectSubjectFlashcardDeck(subject);
   const cards = selectSubjectFlashcards(subject);
   const [now, setNow] = useState(Date.now);
@@ -96,67 +103,71 @@ export default function Flashcards({ subject, config, isTauri, onDeck, onRate, o
     setRevealedCardId(null);
   }
 
-  const generateButton = <button type="button" className="generate-button" disabled={generating || !isTauri} onClick={() => void generateDeck()}>
+  const generateDeckButton = <button type="button" className={generateButton} disabled={generating || !isTauri} onClick={() => void generateDeck()}>
     {generating ? <LoaderCircle className="spin" size={17}/> : <Sparkles size={17}/>}
     {generating ? 'Gerando flashcards…' : 'Gerar flashcards'}
   </button>;
 
-  return <div className="guide-page flashcards-page">
-    <div className="guide-heading">
-      <div><h1>Flashcards</h1><p>Revise os conceitos de {subject.name} no seu ritmo.</p></div>
-      <div className="guide-heading-icon"><Layers2 size={26}/></div>
-    </div>
+  const sideBase = 'relative [grid-area:1/1] grid place-items-center min-w-0 min-h-[248px] p-[clamp(44px,7vw,60px)_clamp(24px,5vw,44px)] [overflow-wrap:anywhere] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] border border-surface-strong rounded-2xl bg-surface shadow-[0_5px_15px_#20392b0d] transition-[border-color] duration-[160ms] ease group-hover:border-ink-muted';
+  const stateCard = 'border border-surface-strong rounded-2xl bg-surface p-[clamp(24px,5vw,42px)] text-ink';
 
-    {!cards.length && generating ? <StudySkeleton kind="cards" label="Preparando o baralho…"/> : !cards.length ? <section className="flashcards-state">
+  return <div className={guidePage}>
+    <PageHeading title="Flashcards" description={`Revise os conceitos de ${subject.name} no seu ritmo.`} icon={<Layers2 size={26}/>}/>
+
+    {!cards.length && generating ? <StudySkeleton kind="cards" label="Preparando o baralho…"/> : !cards.length ? <section className={stateCard}>
       <Layers2 size={25} aria-hidden="true"/>
-      <h2>{source ? 'Crie seu baralho' : 'Adicione um material de estudo'}</h2>
-      <p>{source ? <>O ACAMP seleciona os termos mais importantes de <strong>{source.name}</strong> e explica cada um no verso.</>
+      <h2 className="mt-3.5 mb-2 text-ink font-extrabold text-[1.375rem] font-heading">{source ? 'Crie seu baralho' : 'Adicione um material de estudo'}</h2>
+      <p className="mb-[18px] leading-relaxed last:mb-0">{source ? <>O ACAMP seleciona os termos mais importantes de <strong>{source.name}</strong> e explica cada um no verso.</>
         : 'Adicione um PDF, DOCX, PPTX, TXT ou MD ao assunto para criar os cartões.'}</p>
-      {!source ? <button type="button" className="generate-button" onClick={onMaterials}>Abrir materiais do assunto</button>
-        : generateButton}
-      {source && !isTauri && <p>Abra o ACAMP no aplicativo desktop para gerar cartões.</p>}
-      {error && <p className="guide-error" role="alert">{error}</p>}
+      {!source ? <button type="button" className={generateButton} onClick={onMaterials}>Abrir materiais do assunto</button>
+        : generateDeckButton}
+      {source && !isTauri && <p className="mb-[18px] leading-relaxed last:mb-0">Abra o ACAMP no aplicativo desktop para gerar cartões.</p>}
+      {error && <p className={alertBox} role="alert">{error}</p>}
     </section> : <>
-      <div className="flashcards-count" aria-live="polite">
+      <div className="flex justify-between flex-wrap items-center gap-y-2 gap-x-4 mb-3.5 text-[0.8125rem] text-ink-muted [&>span]:inline-flex [&>span]:items-center [&>span]:gap-[7px]" aria-live="polite">
         <span><Layers2 size={16} aria-hidden="true"/> {cards.length} no baralho</span>
         <span>{dueCards.length} para revisar agora</span>
       </div>
       {frontCard && backCard ? <>
-        {/* A frente recebe o próximo termo enquanto o verso ainda mostra a última explicação. */}
         <button ref={cardButton} type="button"
-          className={`flashcard-face ${turnover ? 'is-advancing' : revealed ? 'is-revealed' : ''}`}
+          className={`group block w-full border-0 rounded-2xl p-0 bg-transparent text-ink [perspective:1100px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] ${turnover ? 'cursor-default' : ''}`}
           aria-label={turnover ? 'Próximo cartão' : revealed ? 'Mostrar termo' : 'Mostrar explicação'}
           aria-disabled={!!turnover}
           aria-describedby={turnover ? undefined : cardContentId}
           onClick={() => {
             if (!turnover && currentCard) setRevealedCardId(revealed ? null : currentCard.id);
           }}>
-          <span key={backCard.id} className="flashcard-rotor" onTransitionEnd={event => {
-            if (turnover && event.target === event.currentTarget && event.propertyName === 'transform') {
-              setTurnover(null);
-            }
-          }}>
-            <span className="flashcard-side flashcard-front" aria-hidden={!!turnover || revealed}>
-              <strong className={frontCard.id < 0 ? 'flashcard-review-prompt' : undefined} id={!turnover && !revealed ? cardContentId : undefined}>{frontCard.term}</strong>
-              <span className="flashcard-flip" aria-hidden="true"><Repeat2 size={18}/></span>
+          <span key={backCard.id} className="grid [transform-style:preserve-3d] transition-transform duration-[430ms] [transition-timing-function:cubic-bezier(.22,.65,.26,1)]"
+            style={{ transform: turnover ? 'rotateY(360deg)' : revealed ? 'rotateY(180deg)' : undefined }}
+            onTransitionEnd={event => {
+              if (turnover && event.target === event.currentTarget && event.propertyName === 'transform') {
+                setTurnover(null);
+              }
+            }}>
+            <span className={sideBase} aria-hidden={!!turnover || revealed}>
+              <strong className={`max-w-full font-extrabold leading-[1.2] font-heading ${frontCard.id < 0 ? 'max-w-[38ch] text-[clamp(1.1875rem,3.2vw,1.6875rem)] leading-[1.4]' : 'text-[clamp(1.4375rem,4vw,2.1875rem)]'}`} id={!turnover && !revealed ? cardContentId : undefined}>{frontCard.term}</strong>
+              <span className="absolute end-3.5 bottom-3.5 grid place-items-center w-[33px] h-[33px] rounded-full bg-surface-muted text-ink" aria-hidden="true"><Repeat2 size={18}/></span>
             </span>
-            <span className="flashcard-side flashcard-back" aria-hidden={!!turnover || !revealed}>
-              <span className="flashcard-explanation" id={!turnover && revealed ? cardContentId : undefined}>{backCard.explanation}</span>
-              <span className="flashcard-flip" aria-hidden="true"><Repeat2 size={18}/></span>
+            <span className={`${sideBase} bg-surface-muted [transform:rotateY(180deg)]`} aria-hidden={!!turnover || !revealed}>
+              <span className="max-w-[58ch] leading-[1.65] whitespace-pre-line" id={!turnover && revealed ? cardContentId : undefined}>{backCard.explanation}</span>
+              <span className="absolute end-3.5 bottom-3.5 grid place-items-center w-[33px] h-[33px] rounded-full bg-surface-muted text-ink" aria-hidden="true"><Repeat2 size={18}/></span>
             </span>
           </span>
         </button>
-      </> : <section className="flashcards-state" aria-live="polite">
+      </> : <section className={stateCard} aria-live="polite">
         <Clock3 size={25} aria-hidden="true"/>
-        <h2>Revisão em dia</h2>
-        {nextDueAt !== null && <p>Próximo cartão em <time dateTime={new Date(nextDueAt).toISOString()}>{reviewDate.format(nextDueAt)}</time>.</p>}
+        <h2 className="mt-3.5 mb-2 text-ink font-extrabold text-[1.375rem] font-heading">Revisão em dia</h2>
+        {nextDueAt !== null && <p className="mb-[18px] leading-relaxed last:mb-0">Próximo cartão em <time dateTime={new Date(nextDueAt).toISOString()}>{reviewDate.format(nextDueAt)}</time>.</p>}
       </section>}
-      <fieldset className="flashcard-ratings" disabled={!revealed || !!turnover}>
-        <legend>Quanto você lembrou?</legend>
-        <div className="flashcard-rating-grid">
+      <fieldset className="mt-6 p-0 min-w-0 border-0" disabled={!revealed || !!turnover}>
+        <legend className="p-0 mb-3 font-extrabold">Quanto você lembrou?</legend>
+        <div className="grid grid-cols-4 max-sm:grid-cols-2 gap-[9px]">
           {flashcardRatings.map((rating, index) => {
             const Icon = ratingIcons[index];
-            return <button type="button" key={rating.tone} className={`flashcard-rating ${rating.tone}`} onClick={() => rateCurrentCard(rating)}>
+            return <button type="button" key={rating.tone}
+              className="grid justify-items-center content-center gap-[5px] px-[5px] py-3 bg-[var(--rating-bg)] text-[var(--rating-fg)] border border-[var(--rating-bd)] rounded-xl text-xs enabled:hover:border-[var(--rating-fg)] disabled:opacity-65 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
+              style={ratingColorVars[rating.tone]}
+              onClick={() => rateCurrentCard(rating)}>
               <Icon size={29} aria-hidden="true"/>
               <strong>{rating.label}</strong>
               <span>{rating.interval}</span>
@@ -164,8 +175,8 @@ export default function Flashcards({ subject, config, isTauri, onDeck, onRate, o
           })}
         </div>
       </fieldset>
-      {!deck && source && isTauri && <div className="flashcards-generate-more">{generateButton}</div>}
-      {error && <p className="guide-error" role="alert">{error}</p>}
+      {!deck && source && isTauri && <div className="mt-5">{generateDeckButton}</div>}
+      {error && <p className={alertBox} role="alert">{error}</p>}
     </>}
   </div>;
 }

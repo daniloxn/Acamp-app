@@ -1,5 +1,5 @@
 /** Guarda o último destino de estudo entre aberturas do aplicativo. */
-export const studyTabTitles = { topics: 'Temas', guide: 'Guia de estudo', smart: 'Estudo inteligente', flashcards: 'Flashcards', test: 'Teste' };
+export const studyTabTitles = { topics: 'Temas', guide: 'Guia de estudo', smart: 'Estudo inteligente', flashcards: 'Flashcards', test: 'Teste', materials: 'Materiais' };
 export type StudyTab = keyof typeof studyTabTitles;
 export type StudyDestination = { subjectId: string; tab: StudyTab };
 

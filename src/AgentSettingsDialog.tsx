@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { Check, X } from 'lucide-react';
 import AgentSelect from './AgentSelect';
-import './agent-settings.css';
+import { cx, dialogActions, dialogButton, dialogHead, dialogPanel, dialogText, dialogTitle, errorText, fieldHelp, fieldInput, fieldLabel, iconButton, overlay, primaryButton, secondaryButton } from './components/ui/classes';
 import { localAgentEfforts, localAgentOptions } from './localAgentOptions';
 import type { StudyCliConfig } from './conversation';
 
@@ -102,14 +102,14 @@ export default function AgentSettingsDialog({ config, connectionError, onChange,
     onChange(nextConfig);
   }
 
-  return <div className="overlay" onMouseDown={event => { if (!saving && event.target === event.currentTarget) onClose(); }}>
-    <form className="settings-dialog agent-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title"
+  return <div className={overlay} onMouseDown={event => { if (!saving && event.target === event.currentTarget) onClose(); }}>
+    <form className={cx(dialogPanel, 'max-h-[calc(100dvh-40px)] overflow-y-auto')} role="dialog" aria-modal="true" aria-labelledby="settings-title"
       onSubmit={event => { event.preventDefault(); void saveSettings(); }}>
-      <div className="dialog-head">
-        <div><h2 id="settings-title">Configurar agente</h2><p>Escolha a IA usada no chat, nos guias e nas questões.</p></div>
-        <button type="button" className="icon-button" aria-label="Fechar" disabled={saving} onClick={onClose}><X size={20}/></button>
+      <div className={cx(dialogHead, 'mb-5')}>
+        <div><h2 id="settings-title" className={dialogTitle}>Configurar agente</h2><p className={dialogText}>Escolha a IA usada no chat, nos guias e nas questões.</p></div>
+        <button type="button" className={iconButton} aria-label="Fechar" disabled={saving} onClick={onClose}><X size={20}/></button>
       </div>
-      <AgentSelect label="Agente" options={AGENT_OPTIONS} disabled={saving || testingNvidia}
+      <AgentSelect className="mt-4.5" label="Agente" options={AGENT_OPTIONS} disabled={saving || testingNvidia}
         value={customProgram ? 'custom' : config.program} onChange={program => {
           if (program === (customProgram ? 'custom' : config.program)) return;
           setCustomProgram(program === 'custom');
@@ -121,16 +121,16 @@ export default function AgentSettingsDialog({ config, connectionError, onChange,
           setCredentialError('');
           updateConfig({ program: program === 'custom' ? '' : program, args: '' });
         }}/>
-      {customProgram && <label>Executável
-        <input required value={config.program} placeholder="/caminho/para/codex"
+      {customProgram && <label className={fieldLabel}>Executável
+        <input className={fieldInput} required value={config.program} placeholder="/caminho/para/codex"
           onChange={event => {
             setCustomModel(false);
             updateConfig({ ...config, program: event.target.value, model: undefined, effort: undefined });
           }}/>
       </label>}
       {isNvidia ? <>
-        {desktop && showNvidiaKeyField && <label>Chave NVIDIA API
-          <input type="password" required disabled={saving || testingNvidia} value={nvidiaKeyDraft}
+        {desktop && showNvidiaKeyField && <label className={fieldLabel}>Chave NVIDIA API
+          <input className={fieldInput} type="password" required disabled={saving || testingNvidia} value={nvidiaKeyDraft}
             autoComplete="off" spellCheck={false} placeholder="Cole sua chave NVIDIA"
             onChange={event => {
               setNvidiaKeyDraft(event.target.value);
@@ -138,8 +138,8 @@ export default function AgentSettingsDialog({ config, connectionError, onChange,
               setCredentialError('');
             }}/>
         </label>}
-        {desktop && hasNvidiaKey && !changingNvidiaKey && <p className="field-help">
-          Chave NVIDIA configurada. <button type="button" className="secondary" disabled={saving || testingNvidia}
+        {desktop && hasNvidiaKey && !changingNvidiaKey && <p className={fieldHelp}>
+          Chave NVIDIA configurada. <button type="button" className={secondaryButton} disabled={saving || testingNvidia}
             onClick={() => {
               setChangingNvidiaKey(true);
               setNvidiaModels([]);
@@ -147,24 +147,24 @@ export default function AgentSettingsDialog({ config, connectionError, onChange,
             }}>Trocar chave</button>
         </p>}
         {desktop ? <>
-          <p className="field-help">O teste faz uma chamada curta de chat e carrega o catálogo da NVIDIA.</p>
-          <div className="dialog-actions">
-            <button type="button" className="secondary" disabled={!canTestNvidia || testingNvidia || saving}
+          <p className={fieldHelp}>O teste faz uma chamada curta de chat e carrega o catálogo da NVIDIA.</p>
+          <div className={dialogActions}>
+            <button type="button" className={cx(dialogButton, secondaryButton)} disabled={!canTestNvidia || testingNvidia || saving}
               onClick={() => void testNvidiaConnection()}>
               {testingNvidia ? 'Testando conexão…' : 'Testar conexão'}
             </button>
           </div>
           {nvidiaModels.length > 0 && <>
-            <p className="field-help" role="status">Conexão confirmada. {nvidiaModels.length} modelos no catálogo.</p>
-            <AgentSelect label="Modelo NVIDIA" placeholder="Selecione um modelo" disabled={saving}
+            <p className={fieldHelp} role="status">Conexão confirmada. {nvidiaModels.length} modelos no catálogo.</p>
+            <AgentSelect className="mt-4.5" label="Modelo NVIDIA" placeholder="Selecione um modelo" disabled={saving}
               options={nvidiaModels.map(model => ({ value: model, label: model }))}
               value={config.args} onChange={model => updateConfig({ ...config, args: model })}/>
-            <p className="field-help">Escolha um modelo de chat para os recursos de estudo.</p>
+            <p className={fieldHelp}>Escolha um modelo de chat para os recursos de estudo.</p>
           </>}
-        </> : <p className="field-help">Abra o aplicativo ACAMP para configurar a chave NVIDIA.</p>}
+        </> : <p className={fieldHelp}>Abra o aplicativo ACAMP para configurar a chave NVIDIA.</p>}
       </> : <>
         {localOptions && <>
-          <AgentSelect label="Modelo" value={customModel ? 'custom' : config.model ?? ''}
+          <AgentSelect className="mt-4.5" label="Modelo" value={customModel ? 'custom' : config.model ?? ''}
             options={[
               { value: '', label: 'Padrão do agente' },
               ...localOptions.models.map(model => ({ value: model, label: model })),
@@ -178,12 +178,12 @@ export default function AgentSettingsDialog({ config, connectionError, onChange,
                 ? config.effort : undefined;
               updateConfig({ ...config, model: selectedModel, effort });
             }}/>
-          {customModel && <label>Identificador do modelo
-            <input required value={config.model ?? ''} placeholder="Nome do modelo no CLI"
+          {customModel && <label className={fieldLabel}>Identificador do modelo
+            <input className={fieldInput} required value={config.model ?? ''} placeholder="Nome do modelo no CLI"
               pattern={String.raw`[A-Za-z0-9_.\/:@+\-]+`}
               onChange={event => updateConfig({ ...config, model: event.target.value })}/>
           </label>}
-          <AgentSelect label="Esforço de raciocínio" value={config.effort ?? ''}
+          <AgentSelect className="mt-4.5" label="Esforço de raciocínio" value={config.effort ?? ''}
             options={[
               { value: '', label: 'Padrão do agente' },
               ...availableEfforts.map(effort => ({ value: effort, label: effortLabels[effort] ?? effort })),
@@ -192,22 +192,22 @@ export default function AgentSettingsDialog({ config, connectionError, onChange,
                 : []),
             ]}
             onChange={effort => updateConfig({ ...config, effort })}/>
-          <p className="field-help">{localOptions === localAgentOptions('agy')
+          <p className={fieldHelp}>{localOptions === localAgentOptions('agy')
             ? 'Para escolher o esforço no Antigravity, use a família Gemini. Para modelos com esforço fixo, mantenha o padrão do agente.'
             : 'Os níveis de esforço disponíveis dependem do modelo.'}</p>
         </>}
-        <label>Argumentos adicionais (opcional)
-          <input value={config.args} onChange={event => updateConfig({ ...config, args: event.target.value })}/>
+        <label className={fieldLabel}>Argumentos adicionais (opcional)
+          <input className={fieldInput} value={config.args} onChange={event => updateConfig({ ...config, args: event.target.value })}/>
         </label>
-        <p className="field-help">{config.program === 'auto'
+        <p className={fieldHelp}>{config.program === 'auto'
           ? 'No Linux, com os argumentos em branco, a busca começa por Codex e Claude Code.'
           : 'O CLI precisa estar instalado e autenticado.'}</p>
       </>}
-      {credentialError && <p className="source-error" role="alert">{credentialError}</p>}
-      {connectionError && !edited && !credentialError && <p className="source-error" role="alert">{connectionError}</p>}
-      <div className="dialog-actions">
-        <button type="button" className="secondary" disabled={saving} onClick={onClose}>Cancelar</button>
-        <button type="submit" className="primary" disabled={!canSave}><Check size={16}/> {saving ? 'Salvando…' : 'Salvar configuração'}</button>
+      {credentialError && <p className={errorText} role="alert">{credentialError}</p>}
+      {connectionError && !edited && !credentialError && <p className={errorText} role="alert">{connectionError}</p>}
+      <div className={dialogActions}>
+        <button type="button" className={cx(dialogButton, secondaryButton)} disabled={saving} onClick={onClose}>Cancelar</button>
+        <button type="submit" className={cx(dialogButton, primaryButton)} disabled={!canSave}><Check size={16}/> {saving ? 'Salvando…' : 'Salvar configuração'}</button>
       </div>
     </form>
   </div>;

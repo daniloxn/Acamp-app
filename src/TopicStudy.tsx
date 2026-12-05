@@ -6,11 +6,12 @@ import ReactMarkdown from 'react-markdown';
 import type { StudyCliConfig } from './conversation';
 import { readGuideSections } from './guideSections';
 import { agentRequest } from './localAgentOptions';
-import { selectGuideSource, type StudySubject } from './studySubjects';
+import { selectSubjectGuideSource, type StudySubject } from './studySubjects';
 import { topicGuideExcerpt, topicKey, topicScore, type TopicLesson, type TopicStudy as SavedTopic } from './topicStudyModel';
 import { ObjectiveReview } from './TestResult';
 import { testOptionLetter } from './studyTestModel';
-import './topic-study.css';
+import PageHeading from './components/ui/PageHeading';
+import { actionButton, actionButtonSecondary, alertBox, card, cardBox, cx, guidePage, testFieldset, testNote, testOption, testOptionInput, testOptionMark, testPrompt, testQuestion, testQuestions } from './components/ui/classes';
 
 type Props = {
   subject: StudySubject;
@@ -32,7 +33,7 @@ export default function TopicStudy({ subject, config, isTauri, onSave, onMateria
   const page = useRef<HTMLDivElement>(null);
   const studies = subject.topicStudies ?? [];
   const selected = studies.find(study => topicKey(study.topic) === selectedKey);
-  const source = selectGuideSource(subject.sources);
+  const source = selectSubjectGuideSource(subject);
   const guide = subject.guide?.sourceId === source?.id ? subject.guide?.text : undefined;
   const suggestions = [...new Set(readGuideSections(guide ?? '').map(section => section.title))]
     .filter(title => title.length <= 100 && !/^(introdução|visão geral|revisão|perguntas|roteiro|complementos|exercícios)(\b|$)/i.test(title)).slice(0, 8);
@@ -79,40 +80,41 @@ export default function TopicStudy({ subject, config, isTauri, onSave, onMateria
     }
   }
 
-  return <div className="guide-page topic-study-page" ref={page}>
+  return <div className={guidePage} ref={page}>
     {selected ? <TopicLessonView study={selected} onSave={onSave} onBack={() => {
       setSelectedKey(undefined);
       page.current?.scrollTo({ top: 0 });
     }}/> : <>
-      <header className="guide-heading">
-        <div><h1>Temas</h1><p>{subject.name}</p></div>
-        <div className="guide-heading-icon"><BookOpenCheck size={25} aria-hidden="true"/></div>
-      </header>
-      {studies.length > 0 && <section className="topic-study-list" aria-label="Seções de estudo">
-        {studies.map(study => <button type="button" key={topicKey(study.topic)} className="topic-study-row" onClick={() => openStudy(study.topic)}>
+      <PageHeading as="header" className="mb-6" title="Temas" description={subject.name} icon={<BookOpenCheck size={25} aria-hidden="true"/>}/>
+      {studies.length > 0 && <section className="grid gap-[9px] mb-[18px]" aria-label="Seções de estudo">
+        {studies.map(study => <button type="button" key={topicKey(study.topic)}
+          className="flex justify-between items-center gap-3 min-h-[52px] px-[15px] py-2.5 border border-surface-strong rounded-xl bg-surface text-ink text-left hover:border-ink-muted hover:bg-surface"
+          onClick={() => openStudy(study.topic)}>
           <strong>{study.topic}</strong>
-          <span>{study.scores.length > 0 ? `Última nota ${study.scores.at(-1)}/10` : 'Em estudo'}</span>
+          <span className="text-ink-muted text-[0.8125rem] shrink-0">{study.scores.length > 0 ? `Última nota ${study.scores.at(-1)}/10` : 'Em estudo'}</span>
         </button>)}
       </section>}
-      {hasFile ? <form className="test-card topic-study-setup" onSubmit={prepareTopic}>
-        <label>Tema
-          <input value={topic} maxLength={100} required disabled={generating}
+      {hasFile ? <form className={cx(card, 'grid justify-items-start gap-3.5')} onSubmit={prepareTopic}>
+        <label className="grid w-full gap-2 text-sm font-extrabold">Tema
+          <input className="w-full px-3 py-2.5 border border-surface-strong rounded-md text-ink bg-surface"
+            value={topic} maxLength={100} required disabled={generating}
             placeholder="Ex.: Área do triângulo" onChange={event => setTopic(event.target.value)}/>
         </label>
-        {suggestions.length > 0 && <div className="topic-study-suggestions" aria-label="Temas do guia">
+        {suggestions.length > 0 && <div className="flex flex-wrap gap-[7px]" aria-label="Temas do guia">
           {suggestions.map(title => <button type="button" key={title} disabled={generating}
-            className="topic-study-action" onClick={() => setTopic(title)}>{title}</button>)}
+            className="inline-flex justify-center items-center gap-[7px] min-h-[38px] px-[11px] py-2 border-0 rounded-[9px] bg-surface-muted text-ink text-[0.8125rem] font-extrabold hover:bg-surface-muted/80 focus-visible:outline-2 focus-visible:outline-ink-muted focus-visible:outline-offset-2 break-words text-left max-w-full"
+            onClick={() => setTopic(title)}>{title}</button>)}
         </div>}
-        <button type="submit" className="test-button" disabled={!topic.trim() || generating || !isTauri}>
+        <button type="submit" className={actionButton} disabled={!topic.trim() || generating || !isTauri}>
           {generating ? <LoaderCircle size={17} className="spin" aria-hidden="true"/> : <Sparkles size={17} aria-hidden="true"/>}
           {generating ? 'Preparando seção…' : 'Preparar estudo'}
         </button>
-        {!isTauri && <p className="test-note">Abra o aplicativo desktop para gerar uma seção.</p>}
-        {error && <p className="guide-error" role="alert">{error}</p>}
+        {!isTauri && <p className={testNote}>Abra o aplicativo desktop para gerar uma seção.</p>}
+        {error && <p className={alertBox} role="alert">{error}</p>}
         {generating && <StudySkeleton kind="reading" label="Preparando o conteúdo e as perguntas…"/>}
-      </form> : <section className="test-card topic-study-setup">
+      </form> : <section className={cx(card, 'grid justify-items-start gap-3.5')}>
         <p>Adicione um material com texto para preparar um tema.</p>
-        <button type="button" className="test-button" onClick={onMaterials}>Abrir materiais</button>
+        <button type="button" className={actionButton} onClick={onMaterials}>Abrir materiais</button>
       </section>}
     </>}
   </div>;
@@ -144,40 +146,40 @@ function TopicLessonView({ study, onSave, onBack }: {
   }
 
   return <>
-    <button type="button" className="topic-study-action topic-study-back" onClick={onBack}>
+    <button type="button" className="inline-flex justify-center items-center gap-[7px] min-h-[38px] px-[11px] py-2 border-0 rounded-[9px] bg-surface-muted text-ink text-[0.8125rem] font-extrabold hover:bg-surface-muted/80 focus-visible:outline-2 focus-visible:outline-ink-muted focus-visible:outline-offset-2 mb-[17px]" onClick={onBack}>
       <ArrowLeft size={16} aria-hidden="true"/> Voltar aos temas
     </button>
-    <header className="guide-heading"><h1>{study.topic}</h1></header>
-    <article className="test-card guide-markdown topic-study-lesson"><ReactMarkdown>{study.lesson}</ReactMarkdown></article>
-    <section className="topic-study-check">
-      <h2>Verifique o que entendeu</h2>
+    <PageHeading as="header" title={study.topic}/>
+    <article className={cx(card, 'guide-markdown max-w-none [&>:first-child]:mt-0 [&>:last-child]:mb-0')}><ReactMarkdown>{study.lesson}</ReactMarkdown></article>
+    <section className="mt-[27px]">
+      <h2 className="text-ink font-extrabold text-[1.375rem] font-heading">Verifique o que entendeu</h2>
       {study.submitted && latestScore !== undefined && <div
         ref={resultRef}
-        tabIndex={-1} className="test-card topic-study-score" data-review={latestScore < 8} aria-live="polite">
-        <h3>Nota {latestScore}/10</h3>
+        tabIndex={-1} className={cx(cardBox, latestScore < 8 ? 'bg-[var(--warning-surface,#fff5eb)]' : 'bg-surface-muted', '[&>h3]:m-0 [&>p]:mt-2 [&>p]:mb-3')} aria-live="polite">
+        <h3 className="text-ink font-extrabold text-[1.375rem] font-heading">Nota {latestScore}/10</h3>
         <p>{latestScore >= 8 ? 'Boa compreensão nesta revisão.' : 'Vale revisar a seção e tentar de novo.'}</p>
-        {study.scores.length > 1 && <p className="test-note">
+        {study.scores.length > 1 && <p className={testNote}>
           Notas anteriores: {study.scores.slice(0, -1).map(score => `${score}/10`).join(' · ')}
         </p>}
-        <button type="button" className="test-button test-button-secondary"
+        <button type="button" className={actionButtonSecondary}
           onClick={() => onSave({ ...study, answers: {}, submitted: false })}>Refazer perguntas</button>
       </div>}
-      <ol className="test-questions">{study.questions.map((question, index) => <li className="test-card test-question" key={index}>
+      <ol className={testQuestions}>{study.questions.map((question, index) => <li className={testQuestion} key={index}>
         {study.submitted ? <>
-          <h3>{index + 1}. {question.prompt}</h3>
+          <h3 className={testPrompt}>{index + 1}. {question.prompt}</h3>
           <ObjectiveReview question={question} answer={study.answers[index]}/>
-        </> : <fieldset>
-          <legend>{index + 1}. {question.prompt}</legend>
-          {question.options.map((option, optionIndex) => <label className="test-option" key={optionIndex}>
-            <input type="radio" name={`${radioGroup}-${index}`} checked={study.answers[index] === optionIndex}
+        </> : <fieldset className={testFieldset}>
+          <legend className={testPrompt}>{index + 1}. {question.prompt}</legend>
+          {question.options.map((option, optionIndex) => <label className={testOption} key={optionIndex}>
+            <input className={testOptionInput} type="radio" name={`${radioGroup}-${index}`} checked={study.answers[index] === optionIndex}
               onChange={() => onSave({ ...study, answers: { ...study.answers, [index]: optionIndex } })}/>
-            <span className="test-option-letter">{testOptionLetter(optionIndex)}.</span><span>{option}</span>
+            <span className={testOptionMark}>{testOptionLetter(optionIndex)}.</span><span>{option}</span>
           </label>)}
         </fieldset>}
       </li>)}</ol>
-      {!study.submitted && <div className="topic-study-submit">
+      {!study.submitted && <div className="flex justify-between items-center flex-wrap gap-3 text-sm">
         <span>{answeredCount} de {study.questions.length} respondidas</span>
-        <button type="button" className="test-button" disabled={answeredCount !== study.questions.length} onClick={submit}>Ver minha nota</button>
+        <button type="button" className={actionButton} disabled={answeredCount !== study.questions.length} onClick={submit}>Ver minha nota</button>
       </div>}
     </section>
   </>;

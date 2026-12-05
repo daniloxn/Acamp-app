@@ -9,8 +9,8 @@ import type { StudyCliConfig } from './conversation';
 import { agentRequest } from './localAgentOptions';
 import { formatRemainingTime, hasTestAnswer, isTestFinished, testOptionLetter } from './studyTestModel';
 import type { OpenFeedback, TestAnswer, TestAttempt, TestQuestion, TestSettings } from './studyTestModel';
-import { selectGuideSource, type StudySubject } from './studySubjects';
-import './study-test.css';
+import { selectSubjectGuideSource, type StudySubject } from './studySubjects';
+import { actionButton, card, cardTitle, cx, smartHeadingText, smartHeadingTitle, testFieldset, testOption, testOptionInput, testOptionMark, testPrompt, testQuestion, testQuestions, testTextarea } from './components/ui/classes';
 
 type Props = {
   subject: StudySubject;
@@ -38,7 +38,7 @@ export default function StudyTest({ subject, config, isTauri, onAttempt, onAddRe
   const [now, setNow] = useState(Date.now);
   const finished = attempt ? isTestFinished(attempt, now) : false;
   const remainingDeadline = attempt && !finished ? attempt.deadline : undefined;
-  const guide = subject.guide?.sourceId === selectGuideSource(subject.sources)?.id ? subject.guide?.text : undefined;
+  const guide = subject.guide?.sourceId === selectSubjectGuideSource(subject)?.id ? subject.guide?.text : undefined;
   const guideSections = useMemo(() => guide ? readGuideSections(guide) : [], [guide]);
   const hasFile = subject.sources.some(source => source.kind === 'file' && source.text.trim());
 
@@ -103,18 +103,18 @@ export default function StudyTest({ subject, config, isTauri, onAttempt, onAddRe
     setNow(submittedAt);
   }
 
-  return <div className="smart-page study-test-page">
-    <div className="smart-heading"><h1>Teste</h1><p>Monte uma prova com o conteúdo de {subject.name}.</p></div>
+  return <div className="min-h-0 flex-1 overflow-auto px-[max(20px,calc((100%-800px)/2))] pt-[clamp(24px,4.5vw,54px)] pb-22.5 text-ink max-sm:pt-5">
+    <div className="mb-6 max-sm:mb-4"><h1 className={cx(smartHeadingTitle, 'mt-0')}>Teste</h1><p className={smartHeadingText}>Monte uma prova com o conteúdo de {subject.name}.</p></div>
     {attempt && !configuring ? finished ? <TestResult attempt={attempt} canGenerate={hasFile} reviewCards={subject.testReviewCards ?? []}
       config={config} isTauri={isTauri} onActivity={onActivity}
       onOpenFeedback={(index, feedback) => onOpenFeedback(attempt.deadline, index, feedback)}
       onAddReviewCard={onAddReviewCard} guideSections={guideSections} onReviewGuide={onReviewGuide}
       onNewTest={() => { setError(''); setConfiguring(true); }}/>
       : <TestPaper attempt={attempt} now={now} onAnswer={updateAnswer} onSubmit={submitTest}/>
-      : !hasFile ? <section className="test-card test-empty">
-        <FileText aria-hidden="true"/><h2>Adicione um arquivo para começar</h2>
-        <p>O teste usa o texto dos materiais do assunto.</p>
-        <button className="test-button" onClick={onMaterials}>Abrir materiais</button>
+      : !hasFile ? <section className={card}>
+        <FileText aria-hidden="true" className="mb-3 text-ink"/><h2 className={cardTitle}>Adicione um arquivo para começar</h2>
+        <p className="my-2.5 leading-normal">O teste usa o texto dos materiais do assunto.</p>
+        <button className={cx(actionButton, 'mt-1.5')} onClick={onMaterials}>Abrir materiais</button>
       </section> : <TestSetup settings={settings} generating={generating} isTauri={isTauri} error={error}
         onChange={setSettings} onGenerate={generateTest}
         onBack={attempt ? () => { setError(''); setConfiguring(false); } : undefined}/>}
@@ -130,31 +130,31 @@ function TestPaper({ attempt, now, onAnswer, onSubmit }: {
 }) {
   const answered = attempt.questions.filter((_, index) => hasTestAnswer(attempt.answers[index])).length;
   return <>
-    <div className="test-status">
-      <div className="test-progress">
+    <div className="sticky top-0 z-1 flex items-center justify-between gap-3 rounded-[14px] border border-surface-strong bg-surface-muted px-4 py-3 text-13">
+      <div className="grid flex-1 gap-1.25">
         <strong>{answered} de {attempt.questions.length} respondidas</strong>
-        <progress aria-label="Questões respondidas" value={answered} max={attempt.questions.length}/>
+        <progress className="h-1.5 w-[min(100%,165px)] accent-[#326b47]" aria-label="Questões respondidas" value={answered} max={attempt.questions.length}/>
       </div>
-      <span className="test-timer" role="timer" aria-label="Tempo restante">
+      <span className="inline-flex items-center gap-1.75 rounded-[8px] bg-surface-muted px-2.5 py-1.75 font-extrabold tabular-nums" role="timer" aria-label="Tempo restante">
         <Clock3 size={17} aria-hidden="true"/> {formatRemainingTime(attempt.deadline, now)}
       </span>
     </div>
-    <ol className="test-questions">
-      {attempt.questions.map((question, index) => <li key={index} className="test-card test-question">
-        <fieldset>
-          <legend>{index + 1}. {question.prompt}</legend>
+    <ol className={testQuestions}>
+      {attempt.questions.map((question, index) => <li key={index} className={testQuestion}>
+        <fieldset className={testFieldset}>
+          <legend className={testPrompt}>{index + 1}. {question.prompt}</legend>
           {question.kind === 'multipleChoice' ? question.options.map((option, optionIndex) =>
-            <label key={optionIndex} className="test-option">
-              <input type="radio" name={`test-question-${index}`} checked={attempt.answers[index] === optionIndex}
+            <label key={optionIndex} className={testOption}>
+              <input className={testOptionInput} type="radio" name={`test-question-${index}`} checked={attempt.answers[index] === optionIndex}
                 onChange={() => onAnswer(index, optionIndex)}/>
-              <span className="test-option-letter">{testOptionLetter(optionIndex)}.</span><span>{option}</span>
-            </label>) : <textarea aria-label={`Resposta da questão ${index + 1}`} rows={4} maxLength={6_000}
+              <span className={testOptionMark}>{testOptionLetter(optionIndex)}.</span><span>{option}</span>
+            </label>) : <textarea className={testTextarea} aria-label={`Resposta da questão ${index + 1}`} rows={4} maxLength={6_000}
             placeholder="Escreva sua resposta" value={String(attempt.answers[index] ?? '')}
             onChange={event => onAnswer(index, event.target.value)}/>}
         </fieldset>
       </li>)}
     </ol>
-    <div className="test-delivery"><button type="button" className="test-button" onClick={onSubmit}>
+    <div className="flex justify-end max-sm:justify-start"><button type="button" className={actionButton} onClick={onSubmit}>
       Entregar teste <ArrowRight size={17} aria-hidden="true"/>
     </button></div>
   </>;

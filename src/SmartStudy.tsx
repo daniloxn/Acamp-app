@@ -8,6 +8,9 @@ import StudySkeleton from './StudySkeleton';
 import SmartStudySourceImage from './SmartStudySourceImage';
 import { SmartStudyAnswer, SmartStudyFigure } from './SmartStudyQuestion';
 import { smartStudyLevels, type SmartStudyFeedback, type SmartStudyResponse, type SmartStudyView } from './smartStudyModel';
+import { alertBox, cx, feedbackClass, nextButton, primaryButton, smartHeadingTitle, smartPage, smartPanel } from './components/ui/classes';
+
+const emptyAction = cx(primaryButton, 'mt-2.5 inline-flex items-center gap-2.25 rounded-[10px] px-4 py-3 text-13 font-extrabold disabled:cursor-wait disabled:opacity-60');
 
 type Props = {
   subject: StudySubject;
@@ -124,47 +127,47 @@ export default function SmartStudy({ subject, config, isTauri, initialPreparatio
   const showSkeleton = !view?.question && (loading || generating || initialPreparation === 'preparing');
   const question = view?.question;
 
-  return <div className="smart-page study-tab-enter">
-    <div className="smart-heading"><h1>Estudo inteligente</h1></div>
+  return <div className={cx(smartPage, 'animate-tab-enter')} data-scroll-page>
+    <div className="mb-7.5"><h1 className={cx(smartHeadingTitle, 'mt-2.25')}>Estudo inteligente</h1></div>
     {showSkeleton ? <StudySkeleton kind="question" label={generating || initialPreparation === 'preparing' ? 'Preparando as questões…' : 'Abrindo o estudo…'}/>
-      : view?.completed ? <section className="smart-finish">
-        <div className="smart-finish-icon"><Check size={26} aria-hidden="true"/></div>
-        <h2>Você concluiu os três níveis</h2>
-        <p>No nível Avançado, você respondeu {view.levelAnswered} questões e conquistou {view.xp} XP.</p>
+      : view?.completed ? <section className={cx(smartPanel, 'p-8')}>
+        <div className="mb-5.5 grid h-12.5 w-12.5 place-items-center rounded-[14px] bg-success-surface text-ink-muted"><Check size={26} aria-hidden="true"/></div>
+        <h2 className="my-2 font-heading text-30 font-extrabold tracking-[-.025em] text-ink">Você concluiu os três níveis</h2>
+        <p className="max-w-147.5 text-14 leading-[1.65] text-ink-muted">No nível Avançado, você respondeu {view.levelAnswered} questões e conquistou {view.xp} XP.</p>
       </section>
-        : view && question ? <section className="smart-card" aria-labelledby="smart-question-heading">
+        : view && question ? <section className={cx(smartPanel, 'p-7.5')} aria-labelledby="smart-question-heading">
           <StudyProgress view={view}/>
-          <div className="smart-topic"><CircleHelp size={15} aria-hidden="true"/>{question.topic}</div>
-          <h2 id="smart-question-heading" ref={questionHeading} tabIndex={-1}>{question.prompt}</h2>
+          <div className="inline-flex items-center gap-1.75 rounded-[30px] bg-surface-muted px-2.5 py-1.75 text-11 font-extrabold text-ink-muted"><CircleHelp size={15} aria-hidden="true"/>{question.topic}</div>
+          <h2 id="smart-question-heading" ref={questionHeading} tabIndex={-1} className="mt-5 mb-5.75 font-heading text-22/[1.45] font-extrabold tracking-[-.02em] text-ink focus:outline-none max-md:text-19">{question.prompt}</h2>
           {view.batchId && question.figure && <SmartStudySourceImage key={`figure-${question.id}`}
             subjectId={subject.id} batchId={view.batchId} questionId={question.id} figure={question.figure}/>}
           {!view.feedback && question.diagram && <SmartStudyFigure diagram={question.diagram}/>}
           <SmartStudyAnswer key={`answer-${question.id}`} exercise={question.exercise} feedback={view.feedback} submitting={submitting} onAnswer={answer}/>
-          {question.reference && <p className="smart-reference">Referência indicada · {question.reference}</p>}
-          {view.feedback && <div ref={feedbackHeading} tabIndex={-1}>
+          {question.reference && <p className="mt-4 mb-0 text-11 text-ink-muted">Referência indicada · {question.reference}</p>}
+          {view.feedback && <div ref={feedbackHeading} tabIndex={-1} className="focus:outline-none [&>figure]:mt-3">
             <FeedbackPanel feedback={view.feedback} legacy={view.legacy}/>
             {question.diagram && <SmartStudyFigure diagram={question.diagram}/>}
           </div>}
           {view.feedback && (view.prepareNext
-            ? <div className="smart-batch-status" aria-live="polite">
-              {generating ? <p className="smart-wait"><LoaderCircle className="spin" size={17} aria-hidden="true"/>Preparando o próximo lote…</p>
-                : <button type="button" className="smart-next" onClick={hasFile ? () => void prepareBatch(view.batchId) : onMaterials}>
+            ? <div className="mt-4" aria-live="polite">
+              {generating ? <p className="flex items-center gap-2.5 text-13 text-ink-muted"><LoaderCircle className="spin" size={17} aria-hidden="true"/>Preparando o próximo lote…</p>
+                : <button type="button" className={cx(nextButton, 'mt-5 ml-auto')} onClick={hasFile ? () => void prepareBatch(view.batchId) : onMaterials}>
                   {hasFile ? 'Tentar gerar o próximo lote' : 'Abrir materiais'}</button>}
             </div>
-            : <button type="button" className="smart-next" onClick={nextQuestion} disabled={submitting}>
+            : <button type="button" className={cx(nextButton, 'mt-5 ml-auto')} onClick={nextQuestion} disabled={submitting}>
               {nextLabel(view)} <ArrowRight size={17} aria-hidden="true"/>
             </button>)}
         </section>
-          : <section className="smart-empty">
-            <FileText size={27} aria-hidden="true"/>
-            <h2>{!hasFile ? 'Adicione um arquivo para começar' : error && !view ? 'Não foi possível abrir o estudo' : isTauri ? 'Comece pelo nível Básico' : 'Abra o aplicativo ACAMP'}</h2>
-            {hasFile ? isTauri && <button type="button" className="primary" onClick={() => {
+          : <section className={cx(smartPanel, 'p-8')}>
+            <FileText size={27} aria-hidden="true" className="h-12 w-12 rounded-[13px] bg-surface-muted p-2.5 text-ink-muted"/>
+            <h2 className="mt-4.75 mb-2.25 font-heading text-23 font-extrabold tracking-[-.025em] text-ink">{!hasFile ? 'Adicione um arquivo para começar' : error && !view ? 'Não foi possível abrir o estudo' : isTauri ? 'Comece pelo nível Básico' : 'Abra o aplicativo ACAMP'}</h2>
+            {hasFile ? isTauri && <button type="button" className={emptyAction} onClick={() => {
               if (view) void prepareBatch(null);
               else { setError(''); setLoadAttempt(attempt => attempt + 1); }
             }}><Sparkles size={17} aria-hidden="true"/>{view ? 'Preparar questões' : 'Tentar novamente'}</button>
-              : <button type="button" className="primary" onClick={onMaterials}>Abrir materiais</button>}
+              : <button type="button" className={emptyAction} onClick={onMaterials}>Abrir materiais</button>}
           </section>}
-    {error && <div className="guide-error smart-error" role="alert">{error}</div>}
+    {error && <div className={cx(alertBox, 'max-w-195')} role="alert">{error}</div>}
   </div>;
 }
 
@@ -178,15 +181,15 @@ function StudyProgress({ view }: { view: SmartStudyView }) {
   const now = view.legacy ? view.batchQuestion : Math.min(view.xp, view.xpTarget);
   const max = view.legacy ? view.batchSize : view.xpTarget;
   return <>
-    <div className="smart-progress">
+    <div className="flex justify-between gap-3.75 text-12 font-extrabold text-ink-muted">
       <span>{view.legacy ? 'Rodada anterior' : levelName(view.level)} · Questão {view.levelQuestion}</span>
       {!view.legacy && <span>{now} de {max} XP</span>}
     </div>
-    <div className="smart-progress-track" role="progressbar" aria-label={view.legacy ? 'Progresso da rodada anterior' : `XP do nível ${levelName(view.level)}`}
+    <div className="mt-3 mb-7.5 h-1.25 overflow-hidden rounded-[10px] bg-surface-muted" role="progressbar" aria-label={view.legacy ? 'Progresso da rodada anterior' : `XP do nível ${levelName(view.level)}`}
       aria-valuemin={0} aria-valuenow={now} aria-valuemax={max}>
-      <span style={{ width: `${100 * now / max}%` }}/>
+      <span className="block h-full rounded-[10px] bg-focus" style={{ width: `${100 * now / max}%` }}/>
     </div>
-    {!view.legacy && view.levelAnswered < view.minimumQuestions && <p className="smart-level-rule">
+    {!view.legacy && view.levelAnswered < view.minimumQuestions && <p className="-mt-4.25 mb-5.25 text-12 leading-normal text-ink-muted">
       Para avançar, alcance {max} XP e responda a pelo menos {view.minimumQuestions} questões.
     </p>}
   </>;
@@ -195,7 +198,7 @@ function StudyProgress({ view }: { view: SmartStudyView }) {
 function FeedbackPanel({ feedback, legacy }: { feedback: SmartStudyFeedback; legacy: boolean }) {
   const status = feedback.xp === 10 ? 'Você acertou' : feedback.xp === 5 ? 'Parcialmente correta' : 'Ainda não foi dessa vez';
   const openReview = feedback.openReview;
-  return <div className={`smart-feedback ${feedback.xp === 10 ? 'success' : 'mistake'}`}>
+  return <div className={feedbackClass(feedback.xp === 10 ? 'success' : 'mistake')}>
     <strong>{status}{!legacy && ` · +${feedback.xp} XP`}</strong>
     {feedback.selectedExplanation && <p><b>Sobre sua resposta</b> {feedback.selectedExplanation}</p>}
     {openReview && <>

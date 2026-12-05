@@ -13,7 +13,7 @@ export function useStudyListMotion(subjectCount: number) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
         entered.current.add(entry.target);
-        entry.target.classList.add('subject-card-entered');
+        entry.target.classList.add('animate-enter');
       }
     }, { threshold: .2 });
     for (const card of group.children) {
