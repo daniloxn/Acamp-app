@@ -64,7 +64,7 @@ Este catálogo descreve o comportamento pretendido e o estado real de cada recur
 - Três níveis com dificuldade progressiva e meta de 90 XP em no mínimo 12 questões. O XP é acumulado no nível, com lotes extras de seis quando necessário.
 - A primeira preparação começa ao salvar material. A sexta resposta de cada lote dispara a preparação do próximo em segundo plano. O aluno pode ler a última correção enquanto aguarda e refazer a geração se falhar.
 - Uma alternativa, múltiplas alternativas, verdadeiro ou falso, associação, ordenação e resposta aberta. Diagramas estruturados podem ilustrar o enunciado. Figuras de PDFs também podem acompanhar a questão, com adaptação opcional gerada pelo Antigravity.
-- A correção e a devolutiva de respostas abertas oferecem **Ouvir** quando o Piper, a voz e os dados do eSpeak NG estão disponíveis no desktop. A síntese é local e usa Faber Medium em português brasileiro; a taxa do WAV acompanha a configuração do modelo. No Linux, o WebKitGTK também precisa de um plugin de saída do GStreamer; `gst-plugins-good` resolveu a ausência de `autoaudiosink` no CachyOS examinado em 2026-12-06. A reprodução de uma correção no aplicativo após reiniciá-lo ainda precisa ser conferida.
+- A correção e a devolutiva de respostas abertas são exibidas somente como texto. A leitura por voz local foi removida; o ElevenLabs está planejado para o futuro e ainda não foi implementado (veja [decisões](decisoes.md)).
 - O histórico e as devolutivas ficam salvos por assunto no backend. Veja [regras e limites](estudo-inteligente.md).
 
 ## Entrada de vídeo do YouTube — planejado

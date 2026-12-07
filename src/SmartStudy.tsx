@@ -11,7 +11,6 @@ import { smartStudyLevels, type SmartStudyFeedback, type SmartStudyResponse, typ
 import { alertBox, cx, feedbackClass, nextButton, primaryButton, smartHeadingTitle, smartPage, smartPanel } from './components/ui/classes';
 import { mascotReaction } from './mascotReactions';
 import type { Appearance } from './appearance';
-import TtsButton from './TtsButton';
 
 const emptyAction = cx(primaryButton, 'mt-2.5 inline-flex items-center gap-2.25 rounded-[10px] px-4 py-3 text-13 font-extrabold disabled:cursor-wait disabled:opacity-60');
 
@@ -201,12 +200,8 @@ function StudyProgress({ view }: { view: SmartStudyView }) {
 function FeedbackPanel({ feedback, legacy, mascot = 'neutro' }: { feedback: SmartStudyFeedback; legacy: boolean; mascot?: Appearance['mascot'] }) {
   const status = mascot === 'neutro' ? (feedback.xp === 10 ? 'Você acertou' : feedback.xp === 5 ? 'Parcialmente correta' : 'Ainda não foi dessa vez') : mascotReaction(mascot, feedback.xp);
   const openReview = feedback.openReview;
-  const ttsText = `${status}. ${feedback.selectedExplanation ?? ''} ${feedback.explanation}`.trim();
   return <div className={feedbackClass(feedback.xp === 10 ? 'success' : 'mistake')}>
-    <div className="flex items-center justify-between gap-2">
-      <strong>{status}{!legacy && ` · +${feedback.xp} XP`}</strong>
-      <TtsButton text={ttsText} label="Ouvir"/>
-    </div>
+    <strong>{status}{!legacy && ` · +${feedback.xp} XP`}</strong>
     {feedback.selectedExplanation && <p><b>Sobre sua resposta</b> {feedback.selectedExplanation}</p>}
     {openReview && <>
       <p><b>O que você explicou bem</b> {openReview.strengths}</p>

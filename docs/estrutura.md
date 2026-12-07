@@ -11,9 +11,7 @@ Mantenha este mapa atualizado sempre que uma pasta for criada, removida ou mudar
 | `src/components/` | Componentes de interface reutilizáveis que não pertencem a uma tela específica. | Mantida manualmente |
 | `src/components/ui/` | Componentes visuais reutilizáveis do ACAMP, adaptados ao sistema de tokens e CSS existente. | Mantida manualmente |
 | `src-tauri/` | Projeto Tauri/Rust, configuração, recursos e permissões. | Mantida manualmente |
-| `src-tauri/binaries/` | Piper, bibliotecas locais, voz e dados de fonetização empacotados com o desktop. | Mantida manualmente; arquivos de terceiros |
-| `src-tauri/binaries/voices/` | Modelos ONNX em português e suas configurações; o build inclui apenas o par Faber Medium. | Mantida manualmente; arquivos de terceiros |
-| `src-tauri/binaries/espeak-ng-data/` | Tabelas e regras do eSpeak NG necessárias ao Piper; copiadas recursivamente no build. | Mantida manualmente; arquivos de terceiros |
+| `src-tauri/binaries/` | Pasta reservada para binários locais empacotados com o desktop. Hoje contém apenas `.gitkeep`, pois o TTS local foi removido. | Mantida manualmente |
 | `src-tauri/src/` | Composição dos comandos e módulos Rust separados para CLI, guias, flashcards, cotas e estudo inteligente. | Mantida manualmente |
 | `src-tauri/src/quiz/` | Geração de lotes, armazenamento de figuras, adaptação via Antigravity e testes da sessão. | Mantida manualmente |
 | `src-tauri/capabilities/` | Permissões da janela Tauri. | Mantida manualmente |
@@ -60,7 +58,6 @@ Os projetos externos consultados estão em `C:\Users\danil\Documents\Acamp` e `C
 | `src/App.tsx` | Compor navegação, hooks e telas. |
 | `src/studyProgressModel.ts` | Consolidação dos resultados por assunto e tema. |
 | `src/OpenAnswerFeedback.tsx` | Solicitação e exibição da devolutiva de respostas abertas. |
-| `src/TtsButton.tsx` | Controle de geração e reprodução local do feedback por voz. |
 | `src/studyNavigation.ts` | Abas e persistência do último destino de estudo. |
 | `src/SubjectDashboard.tsx` | Lista e formulário de matérias. |
 | `src/FileDropzone.tsx` | Área de arrastar e soltar arquivos com animações de hover, entrada na pasta e envio (a cena da pasta fica em `@layer components` de `src/tailwind.css`). |
@@ -100,7 +97,6 @@ Os projetos externos consultados estão em `C:\Users\danil\Documents\Acamp` e `C
 | `src/MaterialPdfPage.tsx` | Renderização responsiva de uma página PDF com pdf.js. |
 | `src/materialOriginals.ts` | Persistência e limpeza dos arquivos originais no IndexedDB. |
 | `src-tauri/src/office_preview.rs` | Conversão temporária de DOCX/PPTX em PDF por LibreOffice ou Office no Windows. |
-| `src-tauri/src/tts.rs` | Descoberta dos recursos do Piper, síntese local e conversão de PCM para WAV. |
 | `src/studySubjectName.ts` | Título de novo assunto a partir do texto do anexo, com alternativa local. |
 | `src-tauri/src/lib.rs` | Inicialização e registro dos comandos Tauri. |
 | `src-tauri/src/cli.rs` | Descoberta, sessão persistente e roteamento por agente. |

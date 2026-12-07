@@ -11,8 +11,6 @@ npm run tauri dev
 
 `npm run dev` abre apenas uma prévia da interface no navegador. A execução do CLI funciona no aplicativo Tauri.
 
-No CachyOS/Arch, a reprodução do feedback por voz no WebView requer `gst-plugins-good` (fornece `autoaudiosink`): `sudo pacman -S --needed gst-plugins-good`. Reinicie o ACAMP após instalar. O Piper e os dados de fonetização seguem empacotados com o aplicativo; veja [estudo inteligente](docs/estudo-inteligente.md#leitura-do-feedback-por-voz).
-
 ## Escolher um agente
 
 Abra **Configurar agente** e selecione Codex CLI, Claude Code, NVIDIA API, Antigravity ou Gemini. Para usar um CLI, instale-o e autentique-o antes de abrir o aplicativo. Para usar a NVIDIA, selecione **NVIDIA API**, cole a chave na primeira configuração, clique em **Testar conexão** e escolha um modelo de chat no catálogo.
