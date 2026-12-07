@@ -5,12 +5,13 @@ export const appearanceOptions = {
   font: ['acamp', 'system', 'serif'],
   size: ['standard', 'large'],
   motion: ['system', 'reduce'],
+  mascot: ['neutro', 'calmo', 'bravo', 'sarcastico'],
 } as const;
 
 type AppearanceOptions = { [Key in keyof typeof appearanceOptions]: typeof appearanceOptions[Key][number] };
 export type Appearance = AppearanceOptions & { name: string; welcomed: boolean };
 export const defaultAppearance: Appearance = {
-  theme: 'system', palette: 'forest', font: 'acamp', size: 'standard', motion: 'system', name: '', welcomed: false,
+  theme: 'system', palette: 'forest', font: 'acamp', size: 'standard', motion: 'system', mascot: 'neutro', name: '', welcomed: false,
 };
 const storageKey = 'acamp-appearance-v1';
 

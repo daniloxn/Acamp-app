@@ -3,7 +3,7 @@ import { agentRequest } from './localAgentOptions';
 import { selectSubjectGuideSource, type Message, type StudySubject } from './studySubjects';
 
 /** Configuração do agente. Para NVIDIA, args guarda o identificador do modelo. */
-export type StudyCliConfig = { program: string; args: string; model?: string; effort?: string };
+export type StudyCliConfig = { program: string; args: string; model?: string; effort?: string; mascot?: string };
 export type CliStreamEvent = { kind: 'status' | 'step' | 'text' | 'diagnostic' | 'error'; text: string };
 
 /** Envia uma mensagem com histórico e contexto da matéria ao comando Tauri. */
@@ -23,6 +23,7 @@ export async function requestStudyReply(
     goal: studySubject.goal,
     stage: studySubject.stage,
     level: studySubject.level,
+    mascot: cliConfig.mascot || 'neutro',
     conversationSummary: studySubject.conversationSummary,
     sources: studySubject.sources,
     guide: studySubject.guide?.sourceId === selectSubjectGuideSource(studySubject)?.id

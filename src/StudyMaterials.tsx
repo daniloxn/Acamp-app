@@ -1,12 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ChevronLeft, ChevronRight, ExternalLink, FileText, Pencil } from 'lucide-react';
 import ReactMarkdown, { type Components } from 'react-markdown';
-import { invoke } from '@tauri-apps/api/core';
 import MaterialPdfPage from './MaterialPdfPage';
 import { loadMaterialOriginal } from './materialOriginals';
+import { convertOfficeToPdf, clearConversionCache } from './officeConvert';
 import { selectSubjectGuideSource, type StudySubject, type SubjectSource } from './studySubjects';
 
-type Props = { subject: StudySubject; onManage: () => void; onGuideSourceChange: (sourceId: string) => void };
+export type MaterialsPageTarget = { sourceId?: string; page: number };
+
+type Props = {
+  subject: StudySubject;
+  onManage: () => void;
+  onGuideSourceChange: (sourceId: string) => void;
+  pageTarget?: MaterialsPageTarget | null;
+  onPageTargetConsumed?: () => void;
+};
 
 function sourceExtension(source: SubjectSource): string {
   return source.name.split('.').at(-1)?.toLowerCase() ?? '';
@@ -18,15 +26,23 @@ function extractedText(text: string): string {
 }
 
 /** Consulta, lê e exporta anexos da matéria; arquivos antigos continuam acessíveis pelo texto extraído. */
-export default function StudyMaterials({ subject, onManage, onGuideSourceChange }: Props) {
-  const [selectedId, setSelectedId] = useState(subject.sources[0]?.id ?? '');
+export default function StudyMaterials({ subject, onManage, onGuideSourceChange, pageTarget, onPageTargetConsumed }: Props) {
+  const initialSourceId = pageTarget?.sourceId
+    ? subject.sources.find(s => s.id === pageTarget.sourceId)?.id
+    : undefined;
+  const [selectedId, setSelectedId] = useState(initialSourceId ?? subject.sources[0]?.id ?? '');
   const [original, setOriginal] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(pageTarget?.page ?? 1);
   const [pageCount, setPageCount] = useState(1);
   const [showExtracted, setShowExtracted] = useState(false);
+  const pendingPage = useRef<number | null>(pageTarget?.page ?? null);
   const selected = subject.sources.find(source => source.id === selectedId) ?? subject.sources[0];
+
+  useEffect(() => {
+    if (pageTarget) onPageTargetConsumed?.();
+  }, []);
 
   useEffect(() => {
     if (!selected || selected.kind !== 'file') { setOriginal(null); return; }
@@ -34,13 +50,12 @@ export default function StudyMaterials({ subject, onManage, onGuideSourceChange 
     setLoading(true);
     setError('');
     setOriginal(null);
-    setPage(1);
-    setPageCount(1);
+    if (!pendingPage.current) { setPage(1); setPageCount(1); }
     setShowExtracted(false);
     loadMaterialOriginal(subject.id, selected.id)
       .then(file => { if (!cancelled) setOriginal(file ?? null); })
       .catch(failure => { if (!cancelled) setError(`Não foi possível carregar o anexo: ${String(failure)}`); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .finally(() => { if (!cancelled) { setLoading(false); pendingPage.current = null; } });
     return () => { cancelled = true; };
   }, [subject.id, selected?.id, selected?.kind]);
 
@@ -165,29 +180,6 @@ function DocxOriginal({ file }: { file: File }) {
   return <iframe title={`Prévia de ${file.name}`} sandbox="" srcDoc={documentHtml} className="h-full min-h-[480px] w-full border-0 bg-white"/>;
 }
 
-function fileBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
-
-const officePreviewCache = new WeakMap<File, Promise<File>>();
-
-function convertedOfficeFile(file: File, extension: 'docx' | 'pptx'): Promise<File> {
-  const cached = officePreviewCache.get(file);
-  if (cached) return cached;
-  const conversion = fileBase64(file).then(data => invoke<string>('convert_office_preview', { data, extension }))
-    .then(encoded => {
-      const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
-      return new File([bytes], `${file.name}.pdf`, { type: 'application/pdf' });
-    });
-  officePreviewCache.set(file, conversion);
-  return conversion;
-}
-
 /** Usa Office/LibreOffice no desktop; mantém leitura textual quando o conversor faltar. */
 function OfficePreview({ file, extension, extracted }: { file: File; extension: 'docx' | 'pptx'; extracted: string }) {
   const [pdf, setPdf] = useState<File | null>(null);
@@ -199,7 +191,7 @@ function OfficePreview({ file, extension, extracted }: { file: File; extension: 
   useEffect(() => {
     if (!('__TAURI_INTERNALS__' in window)) return;
     let active = true;
-    convertedOfficeFile(file, extension)
+    convertOfficeToPdf(file, extension)
       .then(converted => { if (active) setPdf(converted); })
       .catch(failure => { if (active) setError(String(failure)); })
       .finally(() => { if (active) setLoading(false); });
@@ -214,7 +206,7 @@ function OfficePreview({ file, extension, extracted }: { file: File; extension: 
     </div>
     <MaterialPdfPage file={pdf} pageNumber={page} onPageCount={setCount}/>
   </div>;
-  return <div className="p-5">{error && <div role="status" className="mb-4 rounded-lg bg-surface-muted p-3 text-12 text-ink-muted">Prévia formatada indisponível: {error} <button type="button" className="ml-2 font-bold text-accent underline" onClick={() => { officePreviewCache.delete(file); setError(''); setLoading(true); setRetry(previous => previous + 1); }}>Tentar carregar prévia</button></div>}
+  return <div className="p-5">{error && <div role="status" className="mb-4 rounded-lg bg-surface-muted p-3 text-12 text-ink-muted">Prévia formatada indisponível: {error} <button type="button" className="ml-2 font-bold text-accent underline" onClick={() => { clearConversionCache(file); setError(''); setLoading(true); setRetry(previous => previous + 1); }}>Tentar carregar prévia</button></div>}
     {extension === 'docx' ? <DocxOriginal file={file}/> : <SlideText text={extracted}/>}
   </div>;
 }

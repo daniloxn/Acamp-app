@@ -37,14 +37,14 @@ export function localAgentEfforts(program: string, model?: string): string[] {
 
 /** Monta os mesmos argumentos para a sessão, o chat, os guias e as questões. */
 export function agentRequest(config: StudyCliConfig) {
-  const { program, args } = config;
+  const { program, args, mascot } = config;
   const agentOptions = localAgentOptions(program);
-  if (!agentOptions) return { program, args };
+  if (!agentOptions) return { program, args, mascot };
 
   const model = config.model?.trim();
   const effort = config.effort && agentOptions.efforts.includes(config.effort) ? config.effort : '';
   const selectedModel = model && /^[\w./:@+-]+$/.test(model) ? model : '';
-  if (!selectedModel && !effort) return { program, args };
+  if (!selectedModel && !effort) return { program, args, mascot };
 
   // Preserva as aspas dos argumentos livres e substitui flags duplicadas pelos campos dedicados.
   // O agy precisa do modo headless nas chamadas avulsas quando os campos geram as únicas flags.
@@ -84,5 +84,5 @@ export function agentRequest(config: StudyCliConfig) {
     if (isCodex) retainedArguments.push('-c', `'model_reasoning_effort="${effort}"'`);
     else retainedArguments.push('--effort', effort);
   }
-  return { program, args: retainedArguments.join(' ') };
+  return { program, args: retainedArguments.join(' '), mascot };
 }

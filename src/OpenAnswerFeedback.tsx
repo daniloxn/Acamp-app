@@ -5,6 +5,7 @@ import { agentRequest } from './localAgentOptions';
 import type { StudyCliConfig } from './conversation';
 import type { OpenFeedback, TestQuestion } from './studyTestModel';
 import { actionButtonSecondary, alertBox, cx, feedbackClass, reviewActions } from './components/ui/classes';
+import TtsButton from './TtsButton';
 
 const feedbackLabels = { correct: 'Resposta completa', partial: 'Resposta parcialmente correta', incorrect: 'Resposta precisa de revisão' };
 
@@ -26,8 +27,10 @@ export default function OpenAnswerFeedback({ question, answer, feedback, config,
     setLoading(true);
     setError('');
     try {
+      const { mascot, ...agent } = agentRequest(config);
       const reviewed = await invoke<OpenFeedback>('review_open_answer', {
-        ...agentRequest(config),
+        ...agent,
+        mascot,
         answer: { prompt: question.prompt, expectedAnswer: question.expectedAnswer, studentAnswer: answer },
       });
       onFeedback(reviewed);
@@ -40,7 +43,10 @@ export default function OpenAnswerFeedback({ question, answer, feedback, config,
   }
 
   if (feedback) return <div className={cx(feedbackClass(feedback.assessment === 'correct' ? 'success' : 'mistake'), '[&_p+p]:mt-3')} aria-live="polite">
-    <strong>{feedbackLabels[feedback.assessment]}</strong>
+    <div className="flex items-center justify-between gap-2">
+      <strong>{feedbackLabels[feedback.assessment]}</strong>
+      <TtsButton text={`${feedbackLabels[feedback.assessment]}. ${feedback.strengths}. ${feedback.gaps}. ${feedback.example}`} label="Ouvir"/>
+    </div>
     <p><b className="block">O que você explicou bem</b> {feedback.strengths}</p>
     <p><b className="block">O que faltou ou pode melhorar</b> {feedback.gaps}</p>
     <p><b className="block">Exemplo de resposta</b> {feedback.example}</p>

@@ -248,6 +248,7 @@ pub(crate) async fn start_quiz_round(
     sources: Vec<StudyMaterial>,
     program: String,
     args: String,
+    _mascot: Option<String>,
     only_first: Option<bool>,
     after_batch_id: Option<String>,
 ) -> Result<QuizView, String> {

@@ -421,6 +421,7 @@ pub(crate) async fn answer_quiz_question(
     response: Response,
     program: String,
     args: String,
+    mascot: Option<String>,
 ) -> Result<QuizView, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let path = quiz_path(&app, &subject_id)?;
@@ -445,6 +446,7 @@ pub(crate) async fn answer_quiz_question(
                     },
                     program,
                     args,
+                    mascot.as_deref().unwrap_or("neutro"),
                 )?)
             }
             _ => None,

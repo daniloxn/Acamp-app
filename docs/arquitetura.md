@@ -22,6 +22,13 @@
 | Dados de cota do CLI | serde_json | Ler a resposta estruturada de `/usage` do agy. |
 | Inferência NVIDIA | Reqwest bloqueante com TLS nativo | Chamar a API HTTPS no backend em uma tarefa bloqueante. |
 | Estudo inteligente | Rust + serde_json | Gerar lotes, corrigir formatos variados e persistir respostas e progressão por XP. |
+| Leitura local por voz | Piper + eSpeak NG | Sintetizar o feedback do estudo em PCM, devolvido à interface como WAV. |
+
+O módulo `src-tauri/src/tts.rs` procura um conjunto completo em `binaries/`: executável Piper, modelo de voz e `espeak-ng-data/phontab`. O Tauri copia os dados de fonetização recursivamente para os recursos de desenvolvimento e produção. O comando passa `--espeak_data` explicitamente ao processo, evitando a busca pelo diretório do sistema. A disponibilidade é calculada a partir dos mesmos arquivos necessários para a síntese. Em 2026-12-06, o binário da cópia de desenvolvimento gerou áudio após o build; a reprodução pelo WebView ainda não foi verificada.
+
+A voz padrão é `pt_BR-faber-medium` da revisão `v1.0.0` do repositório oficial de vozes Piper. O backend valida o par `.onnx`/`.onnx.json` e usa `audio.sample_rate` da configuração para montar o cabeçalho WAV. O pacote seleciona explicitamente o par Faber para evitar levar também o antigo modelo Edresson. A configuração mais recente de Faber no ramo `main` foi rejeitada após o Piper incluído falhar com `Phonemes must be one codepoint`; a revisão `v1.0.0` sintetizou com sucesso. A compatibilidade de futuras atualizações da voz deve ser testada com o binário empacotado.
+
+No Linux, a reprodução feita por `Audio` no WebKitGTK depende dos plugins de saída do GStreamer instalados no sistema. No CachyOS examinado em 2026-12-06, faltava `autoaudiosink`, fornecido por `gst-plugins-good`; o pacote foi instalado e uma saída silenciosa pelo mesmo elemento passou. O plugin não é parte dos binários do Piper. Após instalá-lo, reinicie o aplicativo para que o processo do WebKit o carregue.
 
 As versões acima representam as faixas principais declaradas em `package.json` e `src-tauri/Cargo.toml`. Os arquivos de lock registram as versões resolvidas.
 

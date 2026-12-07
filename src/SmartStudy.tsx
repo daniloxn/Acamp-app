@@ -9,6 +9,9 @@ import SmartStudySourceImage from './SmartStudySourceImage';
 import { SmartStudyAnswer, SmartStudyFigure } from './SmartStudyQuestion';
 import { smartStudyLevels, type SmartStudyFeedback, type SmartStudyResponse, type SmartStudyView } from './smartStudyModel';
 import { alertBox, cx, feedbackClass, nextButton, primaryButton, smartHeadingTitle, smartPage, smartPanel } from './components/ui/classes';
+import { mascotReaction } from './mascotReactions';
+import type { Appearance } from './appearance';
+import TtsButton from './TtsButton';
 
 const emptyAction = cx(primaryButton, 'mt-2.5 inline-flex items-center gap-2.25 rounded-[10px] px-4 py-3 text-13 font-extrabold disabled:cursor-wait disabled:opacity-60');
 
@@ -145,7 +148,7 @@ export default function SmartStudy({ subject, config, isTauri, initialPreparatio
           <SmartStudyAnswer key={`answer-${question.id}`} exercise={question.exercise} feedback={view.feedback} submitting={submitting} onAnswer={answer}/>
           {question.reference && <p className="mt-4 mb-0 text-11 text-ink-muted">Referência indicada · {question.reference}</p>}
           {view.feedback && <div ref={feedbackHeading} tabIndex={-1} className="focus:outline-none [&>figure]:mt-3">
-            <FeedbackPanel feedback={view.feedback} legacy={view.legacy}/>
+            <FeedbackPanel feedback={view.feedback} legacy={view.legacy} mascot={config.mascot as Appearance['mascot']}/>
             {question.diagram && <SmartStudyFigure diagram={question.diagram}/>}
           </div>}
           {view.feedback && (view.prepareNext
@@ -195,11 +198,15 @@ function StudyProgress({ view }: { view: SmartStudyView }) {
   </>;
 }
 
-function FeedbackPanel({ feedback, legacy }: { feedback: SmartStudyFeedback; legacy: boolean }) {
-  const status = feedback.xp === 10 ? 'Você acertou' : feedback.xp === 5 ? 'Parcialmente correta' : 'Ainda não foi dessa vez';
+function FeedbackPanel({ feedback, legacy, mascot = 'neutro' }: { feedback: SmartStudyFeedback; legacy: boolean; mascot?: Appearance['mascot'] }) {
+  const status = mascot === 'neutro' ? (feedback.xp === 10 ? 'Você acertou' : feedback.xp === 5 ? 'Parcialmente correta' : 'Ainda não foi dessa vez') : mascotReaction(mascot, feedback.xp);
   const openReview = feedback.openReview;
+  const ttsText = `${status}. ${feedback.selectedExplanation ?? ''} ${feedback.explanation}`.trim();
   return <div className={feedbackClass(feedback.xp === 10 ? 'success' : 'mistake')}>
-    <strong>{status}{!legacy && ` · +${feedback.xp} XP`}</strong>
+    <div className="flex items-center justify-between gap-2">
+      <strong>{status}{!legacy && ` · +${feedback.xp} XP`}</strong>
+      <TtsButton text={ttsText} label="Ouvir"/>
+    </div>
     {feedback.selectedExplanation && <p><b>Sobre sua resposta</b> {feedback.selectedExplanation}</p>}
     {openReview && <>
       <p><b>O que você explicou bem</b> {openReview.strengths}</p>

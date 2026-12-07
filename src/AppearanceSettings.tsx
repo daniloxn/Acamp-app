@@ -67,6 +67,14 @@ export default function AppearanceSettings({ preferences, onChange, onClose, onA
     </div>
     <div className="mt-3 flex items-start gap-3 rounded-[10px] bg-surface-muted p-3 leading-[1.45]"><BookOpen size={19} className="flex-none" aria-hidden="true"/><div><strong>Prévia de leitura</strong>
       <p className="mt-1 mb-0">Revisar um conceito com suas próprias palavras ajuda a lembrar dele depois.</p></div></div></section>
+    <section className={prefSection}><h3 className={prefSectionTitle}>Mascote</h3>
+      <PreferenceSelect label="Personalidade" selected={preferences.mascot} options={{ neutro: 'Neutro', calmo: 'Calmo e acolhedor', bravo: 'Bravo e direto', sarcastico: 'Sarcástico' }} onChange={next => update('mascot', next)}/>
+      <div className="mt-3 flex items-start gap-3 rounded-[10px] bg-surface-muted p-3 leading-[1.45]"><BookOpen size={19} className="flex-none" aria-hidden="true"/><div><strong>Sobre o mascote</strong>
+        <p className="mt-1 mb-0">{preferences.mascot === 'calmo' ? 'O mascote explica com leveza e palavras tranquilas, incentivando sem pressão.'
+          : preferences.mascot === 'bravo' ? 'O mascote cobra firme, aponta erros com intensidade e intercala com momentos suaves.'
+          : preferences.mascot === 'sarcastico' ? 'O mascote usa humor ácido para apontar erros, mas sempre ensina no final.'
+          : 'O mascote responde de forma direta e objetiva, sem um tom específico.'}</p></div></div>
+    </section>
     <section className={prefSection}><h3 className={prefSectionTitle}>Acessibilidade</h3>
       <PreferenceSelect label="Animações" selected={preferences.motion} options={{ system: 'Seguir o sistema', reduce: 'Reduzir movimento' }} onChange={next => update('motion', next)}/>
     </section>

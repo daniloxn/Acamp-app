@@ -3,8 +3,9 @@ import StudySkeleton from './StudySkeleton';
 import { agentRequest } from './localAgentOptions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import ReactMarkdown, { type Components } from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform, type Components } from 'react-markdown';
 import { readGuideSections, type GuideSection } from './guideSections';
+import { linkPageReferences, parseViewerLink } from './pageReferences';
 import { BookOpenText, FileText, LoaderCircle, Paperclip, Sparkles } from 'lucide-react';
 import { selectSubjectGuideSource, type StudySubject } from './studySubjects';
 import PageHeading from './components/ui/PageHeading';
@@ -25,12 +26,13 @@ type Props = {
   onAttempt: (sourceId: string) => void;
   onActivity: () => void;
   onMaterials: () => void;
+  onViewPage: (page: number, sourceId?: string) => void;
 };
 
 // Guias antigos continuam disponíveis até a geração da versão didática terminar.
 const DIDACTIC_GUIDE_VERSION = 2;
 
-export default function StudyGuide({ config, isTauri, subject, enabled, sectionTarget, onGuide, onAttempt, onActivity, onMaterials }: Props) {
+export default function StudyGuide({ config, isTauri, subject, enabled, sectionTarget, onGuide, onAttempt, onActivity, onMaterials, onViewPage }: Props) {
   const source = selectSubjectGuideSource(subject);
   const guide = subject.guide && subject.guide.sourceId === source?.id ? subject.guide.text : '';
   const canUpgradeGuide = guide && subject.guide?.version !== DIDACTIC_GUIDE_VERSION;
@@ -68,20 +70,36 @@ export default function StudyGuide({ config, isTauri, subject, enabled, sectionT
     heading?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'instant' : 'smooth' });
   }, [enabled, guide, sectionTarget]);
 
-  const guideHeadings = useMemo<Components>(() => {
-    if (!sectionTarget || !readGuideSections(guide).some(section =>
-      section.line === sectionTarget.line && section.title === sectionTarget.title)) return {};
-    const renderHeading = (Tag: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'): Components[typeof Tag] =>
-      ({ node, children, ...props }) => {
-        const highlighted = node?.position?.start.line === sectionTarget.line;
-        return <Tag {...props} ref={highlighted ? sectionHeading : undefined}
-          tabIndex={highlighted ? -1 : undefined} className={highlighted ? 'guide-linked-heading' : undefined}>{children}</Tag>;
-      };
-    return {
-      h2: renderHeading('h2'), h3: renderHeading('h3'), h4: renderHeading('h4'),
-      h5: renderHeading('h5'), h6: renderHeading('h6'),
+  const guideComponents = useMemo<Components>(() => {
+    const components: Components = {
+      a: ({ href, children }) => {
+        if (href) {
+          const viewerPage = parseViewerLink(href);
+          if (viewerPage !== null) {
+            return <button type="button"
+              className="inline cursor-pointer border-0 bg-transparent p-0 font-inherit text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              onClick={() => onViewPage(viewerPage, source?.id)}>{children}</button>;
+          }
+        }
+        return <span>{children}{href ? ` (${href})` : ''}</span>;
+      },
     };
-  }, [guide, sectionTarget]);
+    if (sectionTarget && readGuideSections(guide).some(section =>
+      section.line === sectionTarget.line && section.title === sectionTarget.title)) {
+      const renderHeading = (Tag: 'h2' | 'h3' | 'h4' | 'h5' | 'h6'): Components[typeof Tag] =>
+        ({ node, children, ...props }) => {
+          const highlighted = node?.position?.start.line === sectionTarget.line;
+          return <Tag {...props} ref={highlighted ? sectionHeading : undefined}
+            tabIndex={highlighted ? -1 : undefined} className={highlighted ? 'guide-linked-heading' : undefined}>{children}</Tag>;
+        };
+      components.h2 = renderHeading('h2');
+      components.h3 = renderHeading('h3');
+      components.h4 = renderHeading('h4');
+      components.h5 = renderHeading('h5');
+      components.h6 = renderHeading('h6');
+    }
+    return components;
+  }, [guide, sectionTarget, onViewPage, source?.id]);
 
   return <div className={guidePage}>
     <PageHeading title="Guia de estudo" description={`Material explicado para estudar ${subject.name}.`} icon={<BookOpenText size={26}/>}/>
@@ -110,7 +128,8 @@ export default function StudyGuide({ config, isTauri, subject, enabled, sectionT
           </button>}
         </div>
         {error && <div className={alertBox} role="alert">{error}</div>}
-        <article className="guide-markdown"><ReactMarkdown components={guideHeadings}>{guide}</ReactMarkdown></article>
+        <article className="guide-markdown"><ReactMarkdown components={guideComponents}
+          urlTransform={url => url.startsWith('acamp:') ? url : defaultUrlTransform(url)}>{linkPageReferences(guide)}</ReactMarkdown></article>
       </section>}
     </>}
   </div>;

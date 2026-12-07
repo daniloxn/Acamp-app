@@ -2,6 +2,14 @@
 
 A prática usa o material do assunto para preparar questões em português e dar feedback após cada resposta. Os três níveis progridem de reconhecimento de conceitos a aplicação, interpretação e justificativa.
 
+## Leitura do feedback por voz
+
+- **Implementado nesta árvore em 2026-12-06:** após a correção, o botão **Ouvir** usa Piper local com a voz brasileira `pt_BR-faber-medium` para ler o resultado e a explicação. A devolutiva de respostas abertas também oferece leitura. O áudio é gerado no backend e reproduzido no frontend; não há chamada de TTS à rede.
+- O botão só aparece quando o executável, o modelo e os dados de fonetização estão disponíveis. O texto enviado é limitado a 2 mil caracteres. A leitura do enunciado, controle de velocidade e seleção de vozes seguem como propostas.
+- **Verificado:** Piper gerou áudio com os recursos copiados para `target/debug/binaries` após a correção do pacote. A reprodução no WebView nativo ainda precisa ser conferida.
+- **Ambiente Linux verificado em 2026-12-06:** o WebKit falhou na reprodução por ausência de `autoaudiosink`. No CachyOS, a instalação de `gst-plugins-good` forneceu `libgstautodetect.so`; `gst-inspect-1.0 autoaudiosink` passou e uma saída silenciosa via `gst-launch-1.0` concluiu sem erro. Reinicie o ACAMP para o WebView carregar o plugin. Ainda falta ouvir uma correção no aplicativo após a reinicialização.
+- **Voz melhorada em 2026-12-06:** o modelo anterior `pt_BR-edresson-low` usa 16 kHz e não tem o marcador nasal no mapa de fonemas. A versão [Faber Medium v1.0.0](https://huggingface.co/rhasspy/piper-voices/tree/v1.0.0/pt/pt_BR/faber/medium) usa 22,05 kHz, contém esse marcador e sintetizou texto com o Piper incluído. O backend lê a taxa da configuração da voz para montar o WAV, evitando distorcer tom e velocidade. O modelo anterior permanece na árvore local, mas não entra nos recursos do build; a qualidade percebida ainda precisa ser avaliada pelo aluno no aplicativo.
+
 ## Níveis e geração implementados
 
 - **Básico**, **Intermediário** e **Avançado** têm meta de 90 XP e mínimo de 12 questões cada. A passagem é avaliada ao final de um lote. Se faltar XP, o aluno recebe outro lote de seis no mesmo nível com o XP acumulado. Ao iniciar o nível seguinte, o XP daquele nível começa em zero.

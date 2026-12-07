@@ -63,6 +63,9 @@ export default function App() {
     applyAppearance(nextAppearance);
     setAppearance(nextAppearance);
     setAppearanceStorageError(!saveAppearance(nextAppearance));
+    if (nextAppearance.mascot !== appearance.mascot) {
+      setCliConfig(current => ({ ...current, mascot: nextAppearance.mascot }));
+    }
   }
 
   const [activeSubjectId, setActiveSubjectId] = useState<string | null>(null);
@@ -71,7 +74,8 @@ export default function App() {
   const [lastStudyDestination, setLastStudyDestination] = useState(loadStudyDestination);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(loadSidebarPreference);
   const [isFloatingChatOpen, setIsFloatingChatOpen] = useState(false);
-  const [cliConfig, setCliConfig] = useState<StudyCliConfig>(loadCliConfig);
+  const [materialsPageTarget, setMaterialsPageTarget] = useState<{ sourceId?: string; page: number } | null>(null);
+  const [cliConfig, setCliConfig] = useState<StudyCliConfig>(() => ({ ...loadCliConfig(), mascot: loadAppearance().mascot }));
   const [cliSessionId, setCliSessionId] = useState(() => crypto.randomUUID());
   const currentCliSessionId = useRef(cliSessionId);
   const [connectedSubjectId, setConnectedSubjectId] = useState<string | null>(null);
@@ -202,6 +206,12 @@ export default function App() {
     setActiveTab(tab);
     setLastStudyDestination(destination);
     saveStudyDestination(destination);
+  }
+
+  function openViewerPage(pageNumber: number, sourceId?: string) {
+    if (!activeSubject) return;
+    setMaterialsPageTarget({ sourceId, page: pageNumber });
+    selectStudyTab(activeSubject.id, 'materials');
   }
 
   /** Seleciona a matéria e a aba de destino, limpando rascunhos de navegação. */
@@ -399,6 +409,7 @@ export default function App() {
         onGuide={guide => subjectManager.updateSubject(activeSubject.id, { guide })}
         onAttempt={sourceId => subjectManager.updateSubject(activeSubject.id, { guideAttemptedSourceId: sourceId })}
         onActivity={refreshQuota} onMaterials={() => selectStudyTab(activeSubject.id, 'materials')}
+        onViewPage={openViewerPage}
       />}</div>
       {activeSubject && activeTab === 'smart' && <SmartStudy
         key={`smart-${activeSubject.id}`} subject={activeSubject} config={cliConfig} isTauri={isTauriRuntime}
@@ -419,7 +430,7 @@ export default function App() {
         onAddReviewCard={content => subjectManager.addTestReviewCard(activeSubject.id, content)}
         onMaterials={() => selectStudyTab(activeSubject.id, 'materials')} onActivity={refreshQuota}
       />}</div>
-      {activeSubject && activeTab === 'materials' && <StudyMaterials subject={activeSubject} onManage={() => beginSubjectEdit(activeSubject)} onGuideSourceChange={sourceId => subjectManager.updateSubject(activeSubject.id, { guideSourceId: sourceId })}/>}
+      {activeSubject && activeTab === 'materials' && <StudyMaterials subject={activeSubject} onManage={() => beginSubjectEdit(activeSubject)} onGuideSourceChange={sourceId => subjectManager.updateSubject(activeSubject.id, { guideSourceId: sourceId })} pageTarget={materialsPageTarget} onPageTargetConsumed={() => setMaterialsPageTarget(null)}/>}
       {activeSubject && <FloatingStudyChat
         key={`chat-${activeSubject.id}`} subjectName={activeSubject.name} open={isFloatingChatOpen}
         waiting={conversation.isWaitingForReply} onOpenChange={setIsFloatingChatOpen}
